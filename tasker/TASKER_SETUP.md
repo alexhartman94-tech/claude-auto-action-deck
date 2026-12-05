@@ -2,8 +2,8 @@
 
 1. Download `ClaudeAuto.prj.xml` from the latest GitHub release.
 2. Tasker > long-press the home icon (project tabs, bottom-left) > Import Project > pick the file.
-3. Open the Claude Auto project > Tasks > CA Setup. Edit the first action to put Bronwyn's number (use your own number while testing), then tap play once.
-4. Optional: in CA Setup, put playlist links (https://...) in %CA_FAMILY_URL and %CA_SOLO_URL and run it again.
+3. Open the Claude Auto project > Tasks > CA Setup and tap play. Type the number in the box that pops up (your own while testing) and tap OK.
+4. Optional: playlist links (https://...) go in %CA_FAMILY_URL and %CA_SOLO_URL inside CA Setup.
 5. Make sure the 4 profiles are switched on, and tap the checkmark to save.
 6. Grant Tasker: SMS, Location (allow all the time), Battery Unrestricted, Appear on top.
 
