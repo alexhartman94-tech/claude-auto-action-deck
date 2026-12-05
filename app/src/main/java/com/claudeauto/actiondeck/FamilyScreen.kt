@@ -10,7 +10,6 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
-import androidx.car.app.model.Toggle
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 
@@ -57,7 +56,6 @@ class FamilyScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
             .addItem(pickupStatusRow())
             .addItem(markArrivedRow())
             .addItem(messageBronwynRow())
-            .addItem(kidsAudioRow())
             .addItem(headingHomeRow())
             .build()
 
@@ -129,29 +127,7 @@ class FamilyScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         }
     }
 
-    // Row 4: toggle row. Cyan while family audio is playing.
-    private fun kidsAudioRow(): Row {
-        val on = state.kidsAudioOn
-        return Row.Builder()
-            .setTitle("Kids Audio")
-            .addText(if (on) "Family audio on" else "Family audio off")
-            .setImage(carContext.icon(R.drawable.ic_music, if (on) Signal.SPEAKING else Signal.NEUTRAL))
-            .setToggle(
-                Toggle.Builder { checked -> onKidsAudio(checked) }
-                    .setChecked(on)
-                    .build()
-            )
-            .build()
-    }
-
-    private fun onKidsAudio(checked: Boolean) {
-        if (sendOrWarn(TaskerBridge.ACTION_KIDS_AUDIO, mapOf("state" to if (checked) "on" else "off"))) {
-            state.kidsAudioOn = checked
-        }
-        invalidate()
-    }
-
-    // Row 5: same immediate-send pattern as Mark Arrived. No ETA in v1.
+    // Row 4: same immediate-send pattern as Mark Arrived. No ETA in v1.
     private fun headingHomeRow(): Row {
         val sent = state.headingHomeSentAt
         val row = Row.Builder().setTitle("Heading Home")

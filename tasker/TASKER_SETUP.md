@@ -3,9 +3,8 @@
 1. Download `ClaudeAuto.prj.xml` from the latest GitHub release.
 2. Tasker > long-press the home icon (project tabs, bottom-left) > Import Project > pick the file.
 3. Open the Claude Auto project > Tasks > CA Setup and tap play. Type the number in the box that pops up (your own while testing) and tap OK.
-4. Optional: playlist links (https://...) go in %CA_FAMILY_URL and %CA_SOLO_URL inside CA Setup.
-5. Make sure the 4 profiles are switched on, and tap the checkmark to save.
-6. Grant Tasker: SMS, Location (allow all the time), Battery Unrestricted, Appear on top.
+4. Make sure the 3 profiles are switched on, and tap the checkmark to save.
+5. Grant Tasker: SMS, Location (allow all the time), Battery Unrestricted, Appear on top.
 
 The manual steps below build the same thing by hand.
 

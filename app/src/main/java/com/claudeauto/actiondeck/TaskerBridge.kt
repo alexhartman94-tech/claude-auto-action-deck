@@ -15,7 +15,6 @@ object TaskerBridge {
     const val ACTION_ARRIVED = "claudeauto.ARRIVED"
     const val ACTION_MESSAGE = "claudeauto.MESSAGE"
     const val ACTION_HEADING_HOME = "claudeauto.HEADING_HOME"
-    const val ACTION_KIDS_AUDIO = "claudeauto.KIDS_AUDIO"
 
     fun isTaskerInstalled(context: Context): Boolean = try {
         context.packageManager.getPackageInfo(TASKER_PACKAGE, 0)

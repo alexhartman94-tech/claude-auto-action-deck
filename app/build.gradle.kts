@@ -11,8 +11,8 @@ android {
         applicationId = "com.claudeauto.actiondeck"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.1-family"
+        versionCode = 4
+        versionName = "0.1.2-family"
     }
 
     // Optional release signing from environment variables (used by the GitHub build).
