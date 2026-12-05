@@ -1,3 +1,14 @@
+# Quick route: import the ready-made project
+
+1. Download `ClaudeAuto.prj.xml` from the latest GitHub release.
+2. Tasker > long-press the home icon (project tabs, bottom-left) > Import Project > pick the file.
+3. Open the Claude Auto project > Tasks > CA Setup. Edit the first action to put Bronwyn's number (use your own number while testing), then tap play once.
+4. Optional: in CA Setup, put playlist links (https://...) in %CA_FAMILY_URL and %CA_SOLO_URL and run it again.
+5. Make sure the 4 profiles are switched on, and tap the checkmark to save.
+6. Grant Tasker: SMS, Location (allow all the time), Battery Unrestricted, Appear on top.
+
+The manual steps below build the same thing by hand.
+
 # Tasker hooks for Claude Auto: Family v1
 
 The Action Deck app never sends texts or plays audio itself. Every tap sends a broadcast,

@@ -53,6 +53,6 @@ jobs:
         run: |
           TAG="build-${{ github.run_number }}"
           cp app/build/outputs/apk/debug/app-debug.apk "claude-auto-${TAG}.apk"
-          gh release create "$TAG" "claude-auto-${TAG}.apk" \
+          gh release create "$TAG" "claude-auto-${TAG}.apk" tasker/ClaudeAuto.prj.xml \
             --title "Claude Auto ${TAG}" \
-            --notes "Family v1 build ${{ github.run_number }} from ${GITHUB_SHA::7}. Install with UnknownAuto (see README)."
+            --notes "Family v1 build ${{ github.run_number }} from ${GITHUB_SHA::7}. Install with UnknownAuto (see README). ClaudeAuto.prj.xml is the Tasker project: import it in Tasker."
