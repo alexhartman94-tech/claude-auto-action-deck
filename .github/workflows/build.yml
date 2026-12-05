@@ -1,0 +1,43 @@
+name: Build Claude Auto APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Optional: sign every build with the same personal key so updates install over
+      # the old version. Add the four CA_* secrets in the repo settings to enable it.
+      - name: Prepare signing key
+        env:
+          KS_B64: ${{ secrets.CA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/claude-auto.jks"
+            echo "CA_KEYSTORE_PATH=$RUNNER_TEMP/claude-auto.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        env:
+          CA_KEYSTORE_PASSWORD: ${{ secrets.CA_KEYSTORE_PASSWORD }}
+          CA_KEY_ALIAS: ${{ secrets.CA_KEY_ALIAS }}
+          CA_KEY_PASSWORD: ${{ secrets.CA_KEY_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-auto-apk
+          path: app/build/outputs/apk/debug/*.apk

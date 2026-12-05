@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Muse's signal palette: dark-theme value / light-theme value -->
+    <color name="speaking_dark">#45C8D8</color>
+    <color name="speaking_light">#0E7C8C</color>
+    <color name="confirmed_dark">#5BC98A</color>
+    <color name="confirmed_light">#2A6E42</color>
+    <color name="alert_dark">#F5B544</color>
+    <color name="alert_light">#9A6A12</color>
+    <color name="icon_bg">#0E7C8C</color>
+</resources>

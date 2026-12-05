@@ -1,0 +1,57 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.claudeauto.actiondeck"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.claudeauto.actiondeck"
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0-family"
+    }
+
+    // Optional release signing from environment variables (used by the GitHub build).
+    // Without them, the debug build is signed with the local debug key.
+    val ksPath = System.getenv("CA_KEYSTORE_PATH")
+    signingConfigs {
+        if (ksPath != null) {
+            create("personal") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("CA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CA_KEY_ALIAS")
+                keyPassword = System.getenv("CA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            if (ksPath != null) signingConfig = signingConfigs.getByName("personal")
+        }
+        getByName("release") {
+            isMinifyEnabled = false
+            if (ksPath != null) signingConfig = signingConfigs.getByName("personal")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.car.app:app:1.7.0")
+    implementation("androidx.car.app:app-projected:1.7.0")
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-common:2.8.7")
+    implementation("androidx.annotation:annotation:1.9.1")
+}

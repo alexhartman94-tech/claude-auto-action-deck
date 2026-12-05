@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CarAppTheme">
+        <item name="carColorPrimary">@color/speaking_light</item>
+        <item name="carColorPrimaryDark">@color/speaking_dark</item>
+        <item name="carColorSecondary">@color/speaking_light</item>
+        <item name="carColorSecondaryDark">@color/speaking_dark</item>
+    </style>
+</resources>
