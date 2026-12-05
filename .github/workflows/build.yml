@@ -39,11 +39,15 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
+          # With the signing key present, also build the Play upload bundle (AAB).
+          if [ -n "$CA_KEYSTORE_PATH" ]; then ./gradlew --no-daemon bundleRelease; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: claude-auto-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab
 
       # Publish the APK as a GitHub Release so it can be downloaded straight to a phone.
       - name: Publish release
@@ -53,6 +57,11 @@ jobs:
         run: |
           TAG="build-${{ github.run_number }}"
           cp app/build/outputs/apk/debug/app-debug.apk "claude-auto-${TAG}.apk"
-          gh release create "$TAG" "claude-auto-${TAG}.apk" tasker/ClaudeAuto.prj.xml \
+          FILES=("claude-auto-${TAG}.apk" tasker/ClaudeAuto.prj.xml)
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "claude-auto-${TAG}-play.aab"
+            FILES+=("claude-auto-${TAG}-play.aab")
+          fi
+          gh release create "$TAG" "${FILES[@]}" \
             --title "Claude Auto ${TAG}" \
-            --notes "Family v1 build ${{ github.run_number }} from ${GITHUB_SHA::7}. Install with UnknownAuto (see README). ClaudeAuto.prj.xml is the Tasker project: import it in Tasker."
+            --notes "Family v1 build ${{ github.run_number }} from ${GITHUB_SHA::7}. Upload the .aab to Play internal testing (or install the APK with UnknownAuto). ClaudeAuto.prj.xml is the Tasker project: import it in Tasker."
