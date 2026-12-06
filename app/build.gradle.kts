@@ -13,7 +13,7 @@ android {
         targetSdk = 36
         // Play needs a higher versionCode on every upload: use the CI run number.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 4
-        versionName = "0.1.2-family"
+        versionName = "0.2.0"
     }
 
     // Optional release signing from environment variables (used by the GitHub build).

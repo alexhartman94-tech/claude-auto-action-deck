@@ -38,6 +38,6 @@ class FamilySession : Session() {
                 DeckState(carContext).resetOnDisconnect()
             }
         })
-        return FamilyScreen(carContext)
+        return MainScreen(carContext)
     }
 }

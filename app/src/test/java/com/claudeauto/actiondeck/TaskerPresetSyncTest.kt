@@ -11,11 +11,20 @@ import java.io.File
  */
 class TaskerPresetSyncTest {
 
-    @Test fun taskerAllowListMatchesAppPresets() {
-        val xml = File("../tasker/ClaudeAuto.prj.xml").readText(Charsets.UTF_8)
-        val task = xml.substringAfter("<nme>CA Message</nme>").substringBefore("</Task>")
-        val rule = Regex("<lhs>%text</lhs><op>2</op><rhs>(.*?)</rhs>").find(task)
-            ?: error("CA Message has no %text allow-list condition")
-        assertEquals(PresetScreen.PRESETS.toSet(), rule.groupValues[1].split("/").toSet())
+    private val xml = File("../tasker/ClaudeAuto.prj.xml").readText(Charsets.UTF_8)
+
+    private fun allowList(task: String): Set<String> {
+        val body = xml.substringAfter("<nme>$task</nme>").substringBefore("</Task>")
+        val rule = Regex("<lhs>%text</lhs><op>2</op><rhs>(.*?)</rhs>").find(body)
+            ?: error("$task has no %text allow-list condition")
+        return rule.groupValues[1].split("/").toSet()
+    }
+
+    @Test fun messagePresetsMatch() {
+        assertEquals(PresetScreen.PRESETS.toSet(), allowList("CA Message"))
+    }
+
+    @Test fun onMyWayWordingMatches() {
+        assertEquals(JobContact.ALLOWED_MESSAGES.toSet(), allowList("CA On My Way"))
     }
 }

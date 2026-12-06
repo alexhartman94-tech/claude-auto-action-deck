@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Lets the app address its broadcasts to Tasker on Android 11+. -->
+    <!-- v2: today's jobs from the phone calendar, client numbers from Contacts,
+         voice notes from the car mic, and the car's speed (parked sections) and odometer (mileage). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
+    <uses-permission android:name="com.google.android.gms.permission.CAR_MILEAGE" />
+
     <queries>
+        <!-- Lets the app address its broadcasts to Tasker on Android 11+. -->
         <package android:name="net.dinglisch.android.taskerm" />
+        <!-- Lets the briefing find the phone's text-to-speech engine on Android 11+. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
@@ -16,10 +28,10 @@
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
-        <!-- Lowest Car App API level the app needs (ListTemplate + toggle rows). -->
+        <!-- Lowest Car App API level the app needs: 6 for TabTemplate (car mic needs 5). -->
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
-            android:value="1" />
+            android:value="6" />
 
         <!-- Accent color (speaking cyan) applied by the host. -->
         <meta-data

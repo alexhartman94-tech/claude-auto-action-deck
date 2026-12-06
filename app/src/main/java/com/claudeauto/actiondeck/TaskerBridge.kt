@@ -19,6 +19,8 @@ object TaskerBridge {
     const val ACTION_ARRIVED = "claudeauto.ARRIVED"
     const val ACTION_MESSAGE = "claudeauto.MESSAGE"
     const val ACTION_HEADING_HOME = "claudeauto.HEADING_HOME"
+    const val ACTION_ON_MY_WAY = "claudeauto.ON_MY_WAY"
+    const val ACTION_NOTE_SAVED = "claudeauto.NOTE_SAVED"
 
     /** What happened + how to fix, short enough for a car toast. */
     const val NOT_INSTALLED_MESSAGE = "Not sent: Tasker isn't on your phone"
