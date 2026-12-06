@@ -1,4 +1,27 @@
-# Claude Auto: Action Deck, Family v1.1
+# Claude Auto: Action Deck
+
+## v2 (built, not released): three tabs
+
+| Tab | Driving rows (max 4, top row never hidden) | Parked adds |
+| --- | --- | --- |
+| Family | The four v1.1 rows | Pickup: Head Start, address (from the Pickup Prep event), Navigate |
+| Business | Next job fact · Play Briefing · On My Way (hidden with no job) · Log Mileage | Next job (address, prep notes, contact, Navigate) · Today · Trip log · Briefing items |
+| Capture | Voice Notes count · Record Note | Notes inbox (tap to play) |
+
+- **Jobs** come from today's timed events in the phone calendar, minus the Pickup Prep event.
+- **On My Way** texts "On my way" to the client (phone number in the event notes, or an attendee
+  who's in Contacts), or "Heading to the dock" to Bronwyn for events with "dock" in the title. With
+  no contact it logs the departure instead. Tasker sends the text and only accepts those two wordings.
+- **Play Briefing** reads up to five short items with the phone's own text-to-speech.
+- **Log Mileage** uses the car's odometer if Android Auto shares it, otherwise logs the trip time.
+- **Record Note** records from the car mic (up to 5 minutes) into `Recordings/Claude Auto`. The car
+  app does no transcription.
+- **Parked sections** show after the car has been stopped for 60 seconds and drop the moment it
+  moves. Android Auto gives apps speed but not the gear, so a long red light also counts as parked.
+  Navigate rows only work in Park (Android Auto enforces that itself).
+- Open Claude Auto on the phone once and tap **Allow calendar, contacts and mic**.
+
+## Family v1.1
 
 A personal Android Auto app for the Galaxy S26 Ultra + 2025 Chevy Trax (11-inch screen).
 One screen, four rows (all visible above the media bar, no scrolling), built to the design Muse froze on Dec 5, 2026:

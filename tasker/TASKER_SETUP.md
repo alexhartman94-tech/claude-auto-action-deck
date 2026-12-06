@@ -3,7 +3,7 @@
 1. Download `ClaudeAuto.prj.xml` from the latest GitHub release.
 2. Tasker > long-press the home icon (project tabs, bottom-left) > Import Project > pick the file.
 3. Open the Claude Auto project > Tasks > CA Setup and tap play. Type the number in the box that pops up (your own while testing) and tap OK.
-4. Make sure the 3 profiles are switched on, and tap the checkmark to save.
+4. Make sure the 4 profiles are switched on, and tap the checkmark to save.
 5. Grant Tasker: SMS, Location (allow all the time), Battery Unrestricted, Appear on top.
 
 The manual steps below build the same thing by hand.
@@ -39,6 +39,7 @@ value below, leave everything else blank, then link it to the task named next to
 | CA Arrived | `claudeauto.ARRIVED` | CA Arrived |
 | CA Message | `claudeauto.MESSAGE` | CA Message |
 | CA Heading Home | `claudeauto.HEADING_HOME` | CA Heading Home |
+| CA On My Way | `claudeauto.ON_MY_WAY` | CA On My Way |
 
 ## 2. Tasks
 
@@ -60,6 +61,11 @@ value below, leave everything else blank, then link it to the task named next to
 ### CA Heading Home
 1. Phone > **Send SMS** (Number: `%BRONWYN`, Message: `Heading home`)
 2. Alert > **Say** (Text: `Sent heading home.`, Stream: Navigation)
+
+### CA On My Way (v2)
+1. Task > **If** `%text ~ On my way/Heading to the dock` (anything else is refused)
+2. Task > **If** `%to ~ bronwyn` > Send SMS to `%BRONWYN`, **Else** Send SMS to `%number`, **End If** (message `%text`)
+3. Alert > **Flash** `Claude Auto: on my way sent`, **Else** Flash "blocked", **End If**
 
 ## 3. Earlier Family profiles (keep them)
 
