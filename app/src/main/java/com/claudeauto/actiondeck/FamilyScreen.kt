@@ -90,10 +90,10 @@ class FamilyScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         val arrived = state.arrivedAt
         val row = Row.Builder().setTitle("Mark Arrived")
         if (arrived > 0) {
-            row.addText("Arrived ${clock(arrived)} — Bronwyn notified")
+            row.addText("Arrived ${clock(arrived)} — texted Bronwyn")
                 .setImage(carContext.icon(R.drawable.ic_pin_check, Signal.CONFIRMED))
         } else {
-            row.addText("Sends 'I'm here' to Bronwyn")
+            row.addText("Texts Bronwyn 'I'm here' + location")
                 .setImage(carContext.icon(R.drawable.ic_pin_check))
                 .setOnClickListener { onMarkArrived() }
         }
@@ -117,11 +117,11 @@ class FamilyScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
             .setBrowsable(true)
             .setOnClickListener { screenManager.push(PresetScreen(carContext, state)) }
         return if (sent > 0) {
-            row.addText("Sent ${clock(sent)}")
+            row.addText("Texted ${clock(sent)}")
                 .setImage(carContext.icon(R.drawable.ic_chat, Signal.CONFIRMED))
                 .build()
         } else {
-            row.addText("3 quick messages")
+            row.addText("Pick a quick text")
                 .setImage(carContext.icon(R.drawable.ic_chat))
                 .build()
         }
@@ -132,10 +132,10 @@ class FamilyScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         val sent = state.headingHomeSentAt
         val row = Row.Builder().setTitle("Heading Home")
         if (sent > 0) {
-            row.addText("Sent ${clock(sent)}")
+            row.addText("Texted ${clock(sent)}")
                 .setImage(carContext.icon(R.drawable.ic_home, Signal.CONFIRMED))
         } else {
-            row.addText("Sends 'Heading home' to Bronwyn")
+            row.addText("Texts Bronwyn 'Heading home'")
                 .setImage(carContext.icon(R.drawable.ic_home))
                 .setOnClickListener { onHeadingHome() }
         }
@@ -150,7 +150,7 @@ class FamilyScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
 
     private fun sendOrWarn(action: String, extras: Map<String, String> = emptyMap()): Boolean {
         val ok = TaskerBridge.send(carContext, action, extras)
-        if (!ok) CarToast.makeText(carContext, "Tasker isn't installed", CarToast.LENGTH_LONG).show()
+        if (!ok) CarToast.makeText(carContext, TaskerBridge.NOT_INSTALLED_MESSAGE, CarToast.LENGTH_LONG).show()
         return ok
     }
 

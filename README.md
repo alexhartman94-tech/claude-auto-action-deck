@@ -1,25 +1,28 @@
-# Claude Auto: Action Deck, Family v1
+# Claude Auto: Action Deck, Family v1.1
 
 A personal Android Auto app for the Galaxy S26 Ultra + 2025 Chevy Trax (11-inch screen).
-One screen, five rows, built to the design Muse froze on Dec 5, 2026:
+One screen, four rows (all visible above the media bar, no scrolling), built to the design Muse froze on Dec 5, 2026:
 
 | Row | Title | What it does |
 | --- | --- | --- |
 | 1 | Pickup 3:00–3:30 PM | Status only. Countdown before 3:00, amber "window is open" 3:00–3:30 on weekdays, green "Picked up" after Mark Arrived inside the window |
 | 2 | Mark Arrived | Texts Bronwyn "I'm here" with the time and a Maps link (via Tasker), then turns green |
 | 3 | Message Bronwyn | Opens 3 presets: "On my way", "Running a few minutes late", "Got them — heading home" |
-| 4 | Kids Audio | Toggle: family playlist on, back to solo audio off |
-| 5 | Heading Home | Texts "Heading home", then turns green |
+| 4 | Heading Home | Texts "Heading home", then turns green |
 
 Tap states reset when Android Auto disconnects and at midnight. The app holds no SMS, location
 or audio permissions; Tasker does all of that (see `tasker/TASKER_SETUP.md`).
 
-**Status: written, not yet compiled or run.** The build environment used to write it could not
-download the Android SDK, so the first build happens on GitHub or in Android Studio. Expect one
-round of small fixes after the first build and first drive.
+**Status:** v1 runs on the Trax and texts end to end. v1.1 drops Kids Audio (Spotify on Android
+Auto covers music) and adds the safety and wording fixes below. Every GitHub build runs the unit
+tests before it makes an APK.
+
+**Safety note.** Any app on the phone can send the same broadcasts Claude Auto sends to Tasker.
+So Tasker's CA Message task only texts the three preset wordings and refuses anything else, and
+a unit test fails the build if the app's presets and Tasker's allow-list ever drift apart.
 
 Tech: Kotlin, Android for Cars App Library 1.7.0 (stable), IoT category, `ListTemplate`,
-min Car App API level 1, Android minSdk 29, compileSdk 35.
+min Car App API level 1, Android minSdk 29, compileSdk/targetSdk 36.
 
 ---
 
@@ -83,9 +86,8 @@ first, pointing `%BRONWYN` at your own number.
 1. Plug in, open Android Auto, find **Claude Auto** in the launcher, move it to the first row.
 2. Tap each row with `%BRONWYN` set to your own number. Confirm the text arrives and the row turns green.
 3. Open Message Bronwyn, send one preset, confirm you land back on Family showing "Sent".
-4. Toggle Kids Audio on and off; confirm the right audio starts.
-5. Unplug and replug; rows 2, 3 and 5 should be neutral again.
-6. Set `%BRONWYN` back to Bronwyn's number.
+4. Unplug and replug; rows 2, 3 and 4 should be neutral again.
+5. Set `%BRONWYN` back to Bronwyn's number.
 
 **Photograph for Muse** (phone camera, screen only):
 - Family tab before the window (countdown)
@@ -105,14 +107,13 @@ Also note: how many rows show while driving, whether second lines get cut off, a
 | Android Auto drops or won't connect on One UI 9 | Update Google Play services and Android Auto from Play; Settings > Apps > Android Auto > Storage > Clear cache; check Auto Blocker Maximum restrictions is off; try another short USB-C cable. |
 | Tap does nothing | Tasker battery set to Unrestricted? Profile action spelled exactly (e.g. `claudeauto.ARRIVED`)? Toast "Tasker isn't installed" means the app can't see Tasker. |
 | Text sends but no Maps link | Tasker location permission must be "Allow all the time"; raise Get Location timeout. |
-| Kids Audio opens the app but doesn't play | Increase the Wait before Media Control; grant Tasker "Appear on top". |
 | App crashes on open | Note the time and send Claude the crash line from `adb logcat -b crash` if a computer is handy. |
 
 ## Files
 
 - `app/src/main/AndroidManifest.xml`: IoT-category `CarAppService`, `minCarApiLevel`, accent theme, Tasker package visibility
 - `ActionDeckService.kt`: service, host validation (any host in debug builds, Google hosts only in release), session reset on disconnect
-- `FamilyScreen.kt`: the five-row Family list
+- `FamilyScreen.kt`: the four-row Family list
 - `PresetScreen.kt`: the three Bronwyn presets
 - `DeckState.kt`: tap timestamps, midnight and disconnect resets
 - `PickupWindow.kt`: weekday 3:00–3:30 PM window and countdown

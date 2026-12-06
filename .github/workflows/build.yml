@@ -38,7 +38,8 @@ jobs:
           CA_KEY_PASSWORD: ${{ secrets.CA_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          # Unit tests first: pickup-window logic and the Tasker preset allow-list.
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug
           # With the signing key present, also build the Play upload bundle (AAB).
           if [ -n "$CA_KEYSTORE_PATH" ]; then ./gradlew --no-daemon bundleRelease; fi
 

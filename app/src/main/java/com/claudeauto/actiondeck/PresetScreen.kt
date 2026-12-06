@@ -35,7 +35,7 @@ class PresetScreen(carContext: CarContext, private val state: DeckState) : Scree
         if (TaskerBridge.send(carContext, TaskerBridge.ACTION_MESSAGE, mapOf("text" to text))) {
             state.messageSentAt = System.currentTimeMillis()
         } else {
-            CarToast.makeText(carContext, "Tasker isn't installed", CarToast.LENGTH_LONG).show()
+            CarToast.makeText(carContext, TaskerBridge.NOT_INSTALLED_MESSAGE, CarToast.LENGTH_LONG).show()
         }
         screenManager.pop()
     }

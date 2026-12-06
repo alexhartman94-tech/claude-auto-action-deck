@@ -27,7 +27,7 @@ and Tasker does the work. Set this up once, parked, before testing in the car.
 
 Extras from the app arrive as local variables: extra `text` becomes `%text`, extra `state` becomes
 `%state`. If a variable shows up empty while testing, add a temporary *Alert > Flash* action with
-`%text %state` to see what Tasker received.
+`%text` to see what Tasker received.
 
 ## 1. Profiles (one per action)
 
@@ -39,7 +39,6 @@ value below, leave everything else blank, then link it to the task named next to
 | CA Arrived | `claudeauto.ARRIVED` | CA Arrived |
 | CA Message | `claudeauto.MESSAGE` | CA Message |
 | CA Heading Home | `claudeauto.HEADING_HOME` | CA Heading Home |
-| CA Kids Audio | `claudeauto.KIDS_AUDIO` | CA Kids Audio |
 
 ## 2. Tasks
 
@@ -51,22 +50,16 @@ value below, leave everything else blank, then link it to the task named next to
 4. Alert > **Say** (Text: `Bronwyn notified.`, Stream: Navigation)
 
 ### CA Message
-1. Phone > **Send SMS** (Number: `%BRONWYN`, Message: `%text`)
-2. Alert > **Say** (Text: `Sent.`, Stream: Navigation)
+1. Task > **If** `%text ~ On my way/Running a few minutes late/Got them — heading home`
+   (only the three presets get texted; any other app sending this broadcast is refused)
+2. Phone > **Send SMS** (Number: `%BRONWYN`, Message: `%text`)
+3. Alert > **Flash** `Claude Auto: message sent`
+4. Task > **Else**, Alert > **Flash** `Claude Auto: blocked a message that is not one of the presets`
+5. Task > **End If**
 
 ### CA Heading Home
 1. Phone > **Send SMS** (Number: `%BRONWYN`, Message: `Heading home`)
 2. Alert > **Say** (Text: `Sent heading home.`, Stream: Navigation)
-
-### CA Kids Audio
-1. Task > **If** `%state ~ on`
-2. Net > **Browse URL**: your family playlist link, e.g. `https://open.spotify.com/playlist/XXXX`
-   (Spotify: Share > Copy link on the playlist. YouTube Music links work too.)
-3. Task > **Wait** 3 seconds, then Media > **Media Control** (Cmd: Play)
-4. Task > **Else**
-5. Net > **Browse URL**: your usual solo playlist or podcast link
-6. Task > **Wait** 3 seconds, then Media > **Media Control** (Cmd: Play)
-7. Task > **End If**
 
 ## 3. Earlier Family profiles (keep them)
 
