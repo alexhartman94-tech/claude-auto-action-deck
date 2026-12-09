@@ -10,7 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Phone screen. Claude Auto runs inside Android Auto; this screen gives it a phone icon and is
+ * Phone screen. DashDeck runs inside Android Auto; this screen gives it a phone icon and is
  * where the one-time permissions are granted (doing it here, parked, beats prompts in the car).
  */
 class MainActivity : Activity() {
@@ -42,7 +42,7 @@ class MainActivity : Activity() {
     private fun render() {
         val missing = PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
             .map { LABELS[it] }.filterNotNull()
-        status.text = "Claude Auto is installed.\n\nIt runs inside Android Auto in the car.\n\n" +
+        status.text = "DashDeck is installed.\n\nIt runs inside Android Auto in the car.\n\n" +
             (if (missing.isEmpty()) "All set: calendar, contacts and mic are allowed.\n\n"
             else "Still needed: ${missing.joinToString(", ")}. Tap the button below.\n\n") +
             "Version ${packageManager.getPackageInfo(packageName, 0).versionName}"

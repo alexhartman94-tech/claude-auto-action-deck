@@ -98,7 +98,7 @@ class BusinessTab(private val host: MainScreen) {
 
     private fun factRow(today: Today, now: Long): Row {
         val fact = when {
-            !today.hasCalendarAccess -> Fact("Calendar not connected", "Open Claude Auto on your phone to allow it", Signal.ALERT)
+            !today.hasCalendarAccess -> Fact("Calendar not connected", "Open DashDeck on your phone to allow it", Signal.ALERT)
             else -> Jobs.fact(today.jobs, now) ?: Fact("No jobs today", "Nothing on the calendar", Signal.NEUTRAL)
         }
         return Row.Builder()

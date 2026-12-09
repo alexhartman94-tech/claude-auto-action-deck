@@ -29,7 +29,7 @@ import java.util.Locale
 /** A saved voice note. */
 data class VoiceNote(val savedAt: Long, val seconds: Int, val uri: String)
 
-/** Index of saved notes (the audio itself lives in the phone's Recordings/Claude Auto folder). */
+/** Index of saved notes (the audio itself lives in the phone's Recordings/DashDeck folder). */
 class NoteStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("voice_notes", Context.MODE_PRIVATE)
 
@@ -156,14 +156,14 @@ class NoteRecorder(private val carContext: CarContext, private val onChange: () 
         }
     }
 
-    /** Writes a WAV into Recordings/Claude Auto, where the phone's own recorder app can also see it. */
+    /** Writes a WAV into Recordings/DashDeck, where the phone's own recorder app can also see it. */
     private fun save(pcm: ByteArray, at: Long): Uri? {
-        val name = "Claude Auto note " + SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.US).format(Date(at)) + ".wav"
+        val name = "DashDeck note " + SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.US).format(Date(at)) + ".wav"
         val folder = if (Build.VERSION.SDK_INT >= 31) Environment.DIRECTORY_RECORDINGS else Environment.DIRECTORY_MUSIC
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, "audio/wav")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/Claude Auto")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/DashDeck")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val resolver = carContext.contentResolver
