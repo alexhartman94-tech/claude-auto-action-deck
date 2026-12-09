@@ -55,6 +55,8 @@ class MainActivity : Activity() {
             Manifest.permission.RECORD_AUDIO,
             "com.google.android.gms.permission.CAR_SPEED",
             "com.google.android.gms.permission.CAR_MILEAGE",
+            // Android 13+: lets the player show its controls on the phone too.
+            Manifest.permission.POST_NOTIFICATIONS,
         )
         // Car speed/odometer may be granted by Android Auto itself, so they aren't listed as missing.
         val LABELS = mapOf(

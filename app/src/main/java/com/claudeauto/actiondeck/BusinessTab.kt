@@ -110,6 +110,17 @@ class BusinessTab(private val host: MainScreen) {
 
     private fun briefingRow(today: Today, contact: JobContact?, notesToday: Int): Row {
         val row = Row.Builder().setTitle("Play Briefing")
+        if (host.media.templated) {
+            val played = state.briefingPlayedAt
+            return row.addText(if (played > 0) "Played ${clock(played)} · tap to replay" else "Opens the player · tap to listen")
+                .setImage(carContext.icon(R.drawable.ic_play, if (played > 0) Signal.CONFIRMED else Signal.NEUTRAL))
+                .setOnClickListener {
+                    state.briefingPlayedAt = System.currentTimeMillis()
+                    host.media.playBriefing()
+                    host.openPlayer()
+                }
+                .build()
+        }
         val items = BriefingScript.items(today.jobs, System.currentTimeMillis(), contact, notesToday)
         when (briefing.state) {
             BriefingPlayer.State.PLAYING -> row.addText("Playing — tap to stop")

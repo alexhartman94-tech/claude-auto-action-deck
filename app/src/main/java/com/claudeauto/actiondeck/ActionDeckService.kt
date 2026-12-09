@@ -4,12 +4,16 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import androidx.car.app.CarAppService
 import androidx.car.app.Screen
+import androidx.car.app.ScreenManager
 import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 
-/** Entry point Android Auto binds to. Declared in the IoT category in the manifest. */
+/**
+ * Entry point Android Auto binds to. Declared in the MEDIA category (Dec 8) so DashDeck is one app
+ * that can also show Google's player screen for its own audio; the tabs and actions are unchanged.
+ */
 class ActionDeckService : CarAppService() {
 
     override fun createHostValidator(): HostValidator {
@@ -39,5 +43,17 @@ class FamilySession : Session() {
             }
         })
         return MainScreen(carContext)
+    }
+
+    /** Tapping DashDeck's media card on the Android Auto dashboard opens the player screen. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action != SHOW_MEDIA_PLAYBACK) return
+        val screens = carContext.getCarService(ScreenManager::class.java)
+        if (screens.top !is PlaybackScreen) screens.push(PlaybackScreen(carContext))
+    }
+
+    private companion object {
+        const val SHOW_MEDIA_PLAYBACK = "androidx.car.app.media.action.SHOW_MEDIA_PLAYBACK"
     }
 }

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Templated media app (Google's documented setup): both entries, one app in the launcher. -->
 <automotiveApp>
+    <uses name="media" />
     <uses name="template" />
 </automotiveApp>
