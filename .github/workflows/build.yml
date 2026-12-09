@@ -29,6 +29,9 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/claude-auto.jks"
             echo "CA_KEYSTORE_PATH=$RUNNER_TEMP/claude-auto.jks" >> "$GITHUB_ENV"
+            echo "Signing key: present (builds will be signed and the Play .aab will be made)"
+          else
+            echo "Signing key: MISSING (add the CA_* secrets in repo Settings > Secrets and variables > Actions)"
           fi
 
       - name: Build
