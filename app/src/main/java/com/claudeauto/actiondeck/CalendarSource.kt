@@ -15,7 +15,6 @@ import java.time.ZoneId
 data class Today(
     val hasCalendarAccess: Boolean,
     val jobs: List<CalEvent> = emptyList(),
-    val pickupLocation: String? = null,
 )
 
 object CalendarSource {
@@ -56,8 +55,7 @@ object CalendarSource {
         } catch (e: SecurityException) {
             return Today(hasCalendarAccess = false)
         }
-        val pickup = events.firstOrNull { Jobs.isPickupEvent(it) }?.location?.takeIf { it.isNotBlank() }
-        return Today(true, Jobs.jobsOnly(events), pickup)
+        return Today(true, Jobs.jobsOnly(events))
     }
 
     /** Dock run -> Bronwyn; else a phone number in the notes; else an attendee who is in Contacts. */

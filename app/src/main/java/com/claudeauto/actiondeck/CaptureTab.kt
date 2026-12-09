@@ -45,7 +45,14 @@ class CaptureTab(private val host: MainScreen) {
                 .setTitle("${clock(note.savedAt)} · ${note.seconds / 60}:${"%02d".format(note.seconds % 60)}")
                 .addText("Tap to play · also in Recordings/DashDeck")
                 .setImage(carContext.icon(R.drawable.ic_play))
-                .setOnClickListener { recorder.play(note) }
+                .setOnClickListener {
+                    if (host.media.templated) {
+                        host.media.playNote(note)
+                        host.openPlayer()
+                    } else {
+                        recorder.play(note)
+                    }
+                }
                 .build()
         }))
     }

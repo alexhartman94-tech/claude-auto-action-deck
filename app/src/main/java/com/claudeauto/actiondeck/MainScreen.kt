@@ -41,6 +41,8 @@ class MainScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
     private val business = BusinessTab(this)
     private val capture = CaptureTab(this)
     private val drive = DriveMode(carContext) { invalidate() }
+    /** DashDeck's own media player (briefing + voice notes play in Google's player screen). */
+    val media = MediaLink(carContext) { invalidate() }
 
     private val handler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
@@ -77,9 +79,13 @@ class MainScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
 
     override fun onDestroy(owner: LifecycleOwner) {
         business.briefing.shutdown()
+        media.release()
         capture.recorder.shutdown()
         io.shutdown()
     }
+
+    /** Opens Google's player screen for whatever DashDeck is playing. */
+    fun openPlayer() = screenManager.push(PlaybackScreen(carContext))
 
     private fun refresh() {
         io.execute {

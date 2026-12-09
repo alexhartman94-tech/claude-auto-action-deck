@@ -67,11 +67,10 @@ value below, leave everything else blank, then link it to the task named next to
 2. Task > **If** `%to ~ bronwyn` > Send SMS to `%BRONWYN`, **Else** Send SMS to `%number`, **End If** (message `%text`)
 3. Alert > **Flash** `Claude Auto: on my way sent`, **Else** Flash "blocked", **End If**
 
-## 3. Earlier Family profiles (keep them)
+## 3. Earlier Family profiles
 
-The spoken pickup cue (calendar event "Pickup Prep" + car Bluetooth or library location) from the
-roadmap doc still runs alongside the app. Because the phone is wired, if the Trax's Bluetooth doesn't
-connect during Android Auto, switch that profile's context to **State > Power > USB (Any)**.
+The spoken pickup cue (calendar event "Pickup Prep") from the roadmap doc is no longer needed (Dec 8:
+no more school pickup). If you built it by hand, you can delete that profile and the Pickup Prep event.
 
 ## 4. Quick test without the car
 

@@ -9,6 +9,12 @@
     <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
     <uses-permission android:name="com.google.android.gms.permission.CAR_MILEAGE" />
 
+    <!-- Dec 8: one app that also plays its own audio in Google's player screen (templated media). -->
+    <uses-permission android:name="androidx.car.app.MEDIA_TEMPLATES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <queries>
         <!-- Lets the app address its broadcasts to Tasker on Android 11+. -->
         <package android:name="net.dinglisch.android.taskerm" />
@@ -28,10 +34,16 @@
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
 
-        <!-- Lowest Car App API level the app needs: 6 for TabTemplate (car mic needs 5). -->
+        <!-- Lowest Car App API level the app needs: 8 for the media category and player screen
+             (6 for TabTemplate, 5 for the car mic). -->
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
-            android:value="6" />
+            android:value="8" />
+
+        <!-- Monochrome icon Android Auto shows on DashDeck's media card. -->
+        <meta-data
+            android:name="androidx.car.app.TintableAttributionIcon"
+            android:resource="@drawable/ic_mic" />
 
         <!-- Accent color (speaking cyan) applied by the host. -->
         <meta-data
@@ -53,7 +65,19 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.IOT" />
+                <category android:name="androidx.car.app.category.MEDIA" />
+            </intent-filter>
+        </service>
+
+        <!-- DashDeck's own player: today's briefing and voice notes, for Google's player screen,
+             the dashboard media card and the steering-wheel buttons. Plays only; never records or sends. -->
+        <service
+            android:name=".DashDeckMediaService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
     </application>

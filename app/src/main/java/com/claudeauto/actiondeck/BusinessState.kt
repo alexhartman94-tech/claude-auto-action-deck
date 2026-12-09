@@ -42,6 +42,13 @@ class BusinessState(context: Context) {
         get() = prefs.getLong("brief_at", 0L)
         set(v) = prefs.edit().putLong("brief_at", v).apply()
 
+    /** When the briefing tracks last finished (Muse: "Done 7:45 AM"). Clears on disconnect and at midnight. */
+    var briefingDoneAt: Long
+        get() = prefs.getLong("brief_done", 0L)
+        set(v) = prefs.edit().putLong("brief_done", v).apply()
+
+    fun resetOnDisconnect() = prefs.edit().putLong("brief_done", 0L).apply()
+
     /** Today's markers for the parked Trip log, oldest first. */
     val tripLog: List<String>
         get() = prefs.getString("trip_log", "").orEmpty().lines().filter { it.isNotBlank() }

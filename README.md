@@ -4,11 +4,11 @@
 
 | Tab | Driving rows (max 4, top row never hidden) | Parked adds |
 | --- | --- | --- |
-| Family | The four v1.1 rows | Pickup: Head Start, address (from the Pickup Prep event), Navigate |
+| Family | Mark Arrived, Message Bronwyn, Heading Home, Navigate Home | (none) |
 | Business | Next job fact · Play Briefing · On My Way (hidden with no job) · Log Mileage | Next job (address, prep notes, contact, Navigate) · Today · Trip log · Briefing items |
 | Capture | Voice Notes count · Record Note | Notes inbox (tap to play) |
 
-- **Jobs** come from today's timed events in the phone calendar, minus the Pickup Prep event.
+- **Jobs** come from today's timed events in the phone calendar, minus any event with "pickup" in its title.
 - **On My Way** texts "On my way" to the client (phone number in the event notes, or an attendee
   who's in Contacts), or "Heading to the dock" to Bronwyn for events with "dock" in the title. With
   no contact it logs the departure instead. Tasker sends the text and only accepts those two wordings.
@@ -24,14 +24,14 @@
 ## Family v1.1
 
 A personal Android Auto app for the Galaxy S26 Ultra + 2025 Chevy Trax (11-inch screen).
-One screen, four rows (all visible above the media bar, no scrolling), built to the design Muse froze on Dec 5, 2026:
+Four rows (all visible above the media bar, no scrolling), from the design Muse froze on Dec 5, 2026. The pickup-window row was removed on Dec 8 (no more school pickup):
 
 | Row | Title | What it does |
 | --- | --- | --- |
-| 1 | Pickup 3:00–3:30 PM | Status only. Countdown before 3:00, amber "window is open" 3:00–3:30 on weekdays, green "Picked up" after Mark Arrived inside the window |
-| 2 | Mark Arrived | Texts Bronwyn "I'm here" with the time and a Maps link (via Tasker), then turns green |
-| 3 | Message Bronwyn | Opens 3 presets: "On my way", "Running a few minutes late", "Got them — heading home" |
-| 4 | Heading Home | Texts "Heading home", then turns green |
+| 1 | Mark Arrived | Texts Bronwyn "I'm here" with the time and a Maps link (via Tasker), then turns green |
+| 2 | Message Bronwyn | Opens 3 presets: "On my way", "Running a few minutes late", "Got them — heading home" |
+| 3 | Heading Home | Texts "Heading home", then turns green |
+| 4 | Navigate Home | Opens Maps to the Home saved in Google Maps (added Dec 8) |
 
 Tap states reset when Android Auto disconnects and at midnight. The app holds no SMS, location
 or audio permissions; Tasker does all of that (see `tasker/TASKER_SETUP.md`).
@@ -109,12 +109,10 @@ first, pointing `%BRONWYN` at your own number.
 1. Plug in, open Android Auto, find **Claude Auto** in the launcher, move it to the first row.
 2. Tap each row with `%BRONWYN` set to your own number. Confirm the text arrives and the row turns green.
 3. Open Message Bronwyn, send one preset, confirm you land back on Family showing "Sent".
-4. Unplug and replug; rows 2, 3 and 4 should be neutral again.
+4. Unplug and replug; rows 1 to 3 should be neutral again.
 5. Set `%BRONWYN` back to Bronwyn's number.
 
 **Photograph for Muse** (phone camera, screen only):
-- Family tab before the window (countdown)
-- Family tab inside the window (amber clock)
 - Family tab after Mark Arrived (green)
 - Family tab while parked (check whether extra rows appear)
 - The preset list screen
@@ -139,7 +137,6 @@ Also note: how many rows show while driving, whether second lines get cut off, a
 - `FamilyScreen.kt`: the four-row Family list
 - `PresetScreen.kt`: the three Bronwyn presets
 - `DeckState.kt`: tap timestamps, midnight and disconnect resets
-- `PickupWindow.kt`: weekday 3:00–3:30 PM window and countdown
 - `TaskerBridge.kt`: broadcast actions sent to Tasker
 - `Ui.kt`: icon tints (Muse's palette) and time formatting
 - `.github/workflows/build.yml`: cloud build

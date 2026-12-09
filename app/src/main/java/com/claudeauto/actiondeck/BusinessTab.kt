@@ -89,7 +89,7 @@ class BusinessTab(private val host: MainScreen) {
         state.tripLog.takeIf { it.isNotEmpty() }?.let { log ->
             out += Section("Trip log", log.takeLast(6).map { Row.Builder().setTitle(it).build() })
         }
-        val items = BriefingScript.items(today.jobs, now, contact, pickupToday(), notesToday)
+        val items = BriefingScript.items(today.jobs, now, contact, notesToday)
         out += Section("Briefing", items.map { line ->
             Row.Builder().setTitle(line).setOnClickListener { briefing.play(listOf(line)) }.build()
         })
@@ -110,7 +110,26 @@ class BusinessTab(private val host: MainScreen) {
 
     private fun briefingRow(today: Today, contact: JobContact?, notesToday: Int): Row {
         val row = Row.Builder().setTitle("Play Briefing")
-        val items = BriefingScript.items(today.jobs, System.currentTimeMillis(), contact, pickupToday(), notesToday)
+        if (host.media.templated) {
+            // Muse's final states (Dec 8): stable title, the subtitle carries the state.
+            val playing = host.media.briefingTrackPlaying
+            val done = state.briefingDoneAt
+            val count = BriefingScript.tracks(today.jobs, System.currentTimeMillis(), java.time.LocalTime.now().hour).size
+            return when {
+                playing != null -> row.addText("Playing · $playing")
+                    .setImage(carContext.icon(R.drawable.ic_play, Signal.SPEAKING))
+                    .setOnClickListener { host.openPlayer() }
+                count == 0 -> row.addText("Nothing on today")
+                    .setImage(carContext.icon(R.drawable.ic_play))
+                done > 0 -> row.addText("Done ${clock(done)} · tap to replay")
+                    .setImage(carContext.icon(R.drawable.ic_play, Signal.CONFIRMED))
+                    .setOnClickListener { startBriefing() }
+                else -> row.addText("$count items · about ${MediaCatalog.aboutSeconds(count)} sec")
+                    .setImage(carContext.icon(R.drawable.ic_play))
+                    .setOnClickListener { startBriefing() }
+            }.build()
+        }
+        val items = BriefingScript.items(today.jobs, System.currentTimeMillis(), contact, notesToday)
         when (briefing.state) {
             BriefingPlayer.State.PLAYING -> row.addText("Playing — tap to stop")
                 .setImage(carContext.icon(R.drawable.ic_play, Signal.SPEAKING))
@@ -126,6 +145,17 @@ class BusinessTab(private val host: MainScreen) {
             }
         }
         return row.build()
+    }
+
+    /** Plays from item 1 in Google's player screen. */
+    private fun startBriefing() {
+        state.briefingPlayedAt = System.currentTimeMillis()
+        host.media.onBriefingDone = {
+            state.briefingDoneAt = System.currentTimeMillis()
+            host.invalidate()
+        }
+        host.media.playBriefing()
+        host.openPlayer()
     }
 
     private fun playBriefing(items: List<String>) {
@@ -212,10 +242,6 @@ class BusinessTab(private val host: MainScreen) {
         state.tripStartAt = 0L
         state.log(text)
         host.invalidate()
-    }
-
-    private fun pickupToday() = PickupWindow.phase().let {
-        it == PickupWindow.Phase.BEFORE || it == PickupWindow.Phase.OPEN
     }
 
     private fun formatPhone(digits: String) =

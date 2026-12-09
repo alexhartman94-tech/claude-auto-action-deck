@@ -17,7 +17,6 @@ object BriefingScript {
         jobs: List<CalEvent>,
         now: Long,
         contact: JobContact?,
-        pickupToday: Boolean,
         notesToday: Int,
         fmt: (Long) -> String = ::clock,
     ): List<String> {
@@ -40,9 +39,81 @@ object BriefingScript {
                 else "No contact on file for ${target.title}. On My Way will log your departure."
             }
         }
-        if (pickupToday) out += "Family pickup is 3 to 3:30."
         if (notesToday > 0) out += if (notesToday == 1) "One voice note saved today." else "$notesToday voice notes saved today."
         return out.take(5)
+    }
+
+    /**
+     * The briefing as named tracks for the media player (Muse's final scripts, Dec 8): Next Job and
+     * Today, 8 to 15 seconds each, contractions, times spoken as words, cleaned calendar fields only.
+     * The greeting rides on the first track, the sign-off on Today. No jobs at all = no tracks
+     * ("Nothing on today", never play silence). Comms, Drive and Reminders wait for a data source;
+     * there's no payment line because there's no payment data.
+     */
+    fun tracks(
+        jobs: List<CalEvent>,
+        now: Long,
+        hourOfDay: Int,
+        speak: (Long) -> String = ::spokenTime,
+    ): List<Pair<String, String>> {
+        if (jobs.isEmpty()) return emptyList()
+        val greeting = when {
+            hourOfDay < 12 -> "Good morning."
+            hourOfDay < 17 -> "Good afternoon."
+            else -> "Good evening."
+        } + " Here's your day."
+        val target = Jobs.dispatchTarget(jobs, now)
+        val nextJob = if (target != null) {
+            val name = clean(target.title).ifBlank { "your next job" }
+            val venue = clean(target.location).takeIf { it.isNotBlank() }?.let { ", at $it" } ?: ""
+            if (target.begin > now) "Your next job is $name at ${speak(target.begin)}$venue."
+            else "You're on $name until ${speak(target.end)}$venue."
+        } else {
+            "Your calendar's clear for the rest of the day."
+        }
+        val ahead = jobs.filter { it.end > now }
+        val today = when {
+            ahead.isEmpty() -> "Today's jobs are all done."
+            else -> {
+                val last = ahead.maxByOrNull { it.end }!!
+                val count = if (jobs.size == 1) "one job" else "${words(jobs.size)} jobs"
+                "You've got $count today, wrapping up around ${speak(last.end)} with ${clean(last.title).ifBlank { "the last one" }}."
+            }
+        }
+        return listOf(
+            "Next Job" to "$greeting $nextJob",
+            "Today" to "$today That's the day. Drive safe.",
+        )
+    }
+
+    /** First line only, trimmed, no stray symbols: never read raw calendar text aloud. */
+    fun clean(raw: String): String =
+        raw.lineSequence().firstOrNull().orEmpty().replace(Regex("[\\[\\]{}<>#*_|]"), " ")
+            .replace(Regex("\\s+"), " ").trim().trimEnd('.', ',', ';', ':')
+
+    /** "twelve o'clock", "ten thirty", "nine oh five" (no AM/PM: the day's context covers it). */
+    fun spokenTime(epochMillis: Long): String {
+        val t = java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+        return spokenTime(t.hour, t.minute)
+    }
+
+    fun spokenTime(hour24: Int, minute: Int): String {
+        val h = words(if (hour24 % 12 == 0) 12 else hour24 % 12)
+        return when {
+            minute == 0 -> "$h o'clock"
+            minute < 10 -> "$h oh ${words(minute)}"
+            else -> "$h ${words(minute)}"
+        }
+    }
+
+    private val ones = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen")
+    private val tens = listOf("", "", "twenty", "thirty", "forty", "fifty")
+
+    fun words(n: Int): String = when {
+        n < 20 -> ones[n]
+        n < 60 -> tens[n / 10] + if (n % 10 == 0) "" else "-" + ones[n % 10]
+        else -> n.toString()
     }
 }
 
