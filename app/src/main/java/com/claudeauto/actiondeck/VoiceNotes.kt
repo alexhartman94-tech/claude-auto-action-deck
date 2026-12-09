@@ -49,6 +49,30 @@ class NoteStore(context: Context) {
         val lines = (all + note).takeLast(50).map { "${it.savedAt}|${it.seconds}|${it.uri}" }
         prefs.edit().putString("notes", lines.joinToString("\n")).apply()
     }
+
+    /**
+     * Deleted from the car (one tap, no confirm while driving): the note leaves the inbox at once,
+     * but its file stays in Recordings/DashDeck for a day as a safety net, then purgeTrash removes it.
+     */
+    fun trash(savedAt: Long, now: Long = System.currentTimeMillis()) {
+        val note = all.firstOrNull { it.savedAt == savedAt } ?: return
+        val keep = all.filterNot { it.savedAt == savedAt }.map { "${it.savedAt}|${it.seconds}|${it.uri}" }
+        val trash = (prefs.getString("trash", "").orEmpty().lines().filter { it.isNotBlank() } + "$now|${note.uri}")
+        prefs.edit()
+            .putString("notes", keep.joinToString("\n"))
+            .putString("trash", trash.joinToString("\n"))
+            .apply()
+    }
+
+    /** Removes the files of notes trashed more than a day ago. */
+    fun purgeTrash(resolver: android.content.ContentResolver, now: Long = System.currentTimeMillis()) {
+        val (old, fresh) = prefs.getString("trash", "").orEmpty().lines().filter { it.isNotBlank() }
+            .partition { (it.substringBefore("|").toLongOrNull() ?: 0L) < now - 24 * 60 * 60 * 1000L }
+        old.forEach { line ->
+            try { resolver.delete(Uri.parse(line.substringAfter("|")), null, null) } catch (e: Exception) { }
+        }
+        if (old.isNotEmpty()) prefs.edit().putString("trash", fresh.joinToString("\n")).apply()
+    }
 }
 
 /**

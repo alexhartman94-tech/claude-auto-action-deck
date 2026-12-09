@@ -1,6 +1,7 @@
 package com.claudeauto.actiondeck
 
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -10,12 +11,16 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -56,6 +61,40 @@ class DashDeckMediaService : MediaLibraryService() {
             .build()
         session = MediaLibrarySession.Builder(this, player, Library()).build()
         platformToken = session?.platformToken
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updateButtons()
+        })
+        notes.purgeTrash(contentResolver)
+    }
+
+    // ---- Player buttons (Muse, Dec 8): Replay for everything, Delete Note for notes only ----
+
+    private val replayCmd = SessionCommand("dashdeck.REPLAY", Bundle.EMPTY)
+    private val deleteCmd = SessionCommand("dashdeck.DELETE_NOTE", Bundle.EMPTY)
+
+    @Suppress("DEPRECATION")
+    private fun button(name: String, icon: Int, cmd: SessionCommand) = CommandButton.Builder()
+        .setDisplayName(name)
+        .setIconResId(icon)
+        .setSessionCommand(cmd)
+        .build()
+
+    private fun updateButtons() {
+        val onNote = player.currentMediaItem?.let { MediaCatalog.noteSavedAt(it.mediaId) } != null
+        val buttons = mutableListOf(button("Replay", R.drawable.ic_replay, replayCmd))
+        if (onNote) buttons += button("Delete note", R.drawable.ic_delete, deleteCmd)
+        session?.setMediaButtonPreferences(ImmutableList.copyOf(buttons))
+    }
+
+    private fun deleteCurrentNote() {
+        val savedAt = player.currentMediaItem?.let { MediaCatalog.noteSavedAt(it.mediaId) } ?: return
+        notes.trash(savedAt)
+        player.removeMediaItem(player.currentMediaItemIndex) // moves on to the next note
+        if (player.mediaItemCount == 0) player.stop()
+        session?.let { s ->
+            s.notifyChildrenChanged(MediaCatalog.NOTES, recentNotes().size, null)
+            s.notifyChildrenChanged(MediaCatalog.ROOT, 2, null)
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -94,7 +133,7 @@ class DashDeckMediaService : MediaLibraryService() {
         .setMediaId(MediaCatalog.BRIEFING)
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle("Today's briefing")
+                .setTitle("Daily Briefing")
                 .setArtist("DashDeck")
                 .setSubtitle(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.US)))
                 .setArtworkUri(art(R.drawable.art_briefing))
@@ -104,18 +143,25 @@ class DashDeckMediaService : MediaLibraryService() {
         ).build()
 
     /** One briefing topic as its own track, so the steering-wheel skip jumps topic to topic. */
-    private fun briefingTrack(index: Int, count: Int, file: File, madeAt: Long) = MediaItem.Builder()
+    private fun briefingTrack(index: Int, count: Int, title: String, file: File): MediaItem {
+        val header = ByteArray(44)
+        val read = try { file.inputStream().use { it.read(header) } } catch (e: Exception) { 0 }
+        val seconds = if (read == 44) MediaCatalog.wavSeconds(header, file.length()) else 0
+        val sub = MediaCatalog.briefingTrackSubtitle(index, count, seconds)
+        return MediaItem.Builder()
         .setMediaId("${MediaCatalog.BRIEFING}:$index")
         .setUri(Uri.fromFile(file))
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle(MediaCatalog.briefingTrackTitle(index, count))
-                .setArtist(MediaCatalog.briefingTrackSubtitle(clock(madeAt)))
+                .setTitle(title)
+                .setArtist(sub)
+                .setSubtitle(sub)
                 .setArtworkUri(art(R.drawable.art_briefing))
                 .setIsBrowsable(false).setIsPlayable(true)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
                 .build()
         ).build()
+    }
 
     private fun notesFolder(count: Int) = MediaItem.Builder()
         .setMediaId(MediaCatalog.NOTES)
@@ -134,9 +180,9 @@ class DashDeckMediaService : MediaLibraryService() {
         .setUri(Uri.parse(note.uri))
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle(MediaCatalog.noteTitle(note))
-                .setArtist("DashDeck voice note")
-                .setSubtitle(MediaCatalog.lengthText(note.seconds))
+                .setTitle(MediaCatalog.NOTE_TITLE)
+                .setArtist(MediaCatalog.noteSubtitle(note))
+                .setSubtitle(MediaCatalog.noteSubtitle(note))
                 .setArtworkUri(art(R.drawable.art_note))
                 .setIsBrowsable(false).setIsPlayable(true)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
@@ -146,6 +192,30 @@ class DashDeckMediaService : MediaLibraryService() {
     private fun recentNotes() = MediaCatalog.recent(notes.all)
 
     private inner class Library : MediaLibrarySession.Callback {
+
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
+            MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+                        .add(replayCmd).add(deleteCmd).build()
+                )
+                .build()
+
+        override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) = updateButtons()
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            when (customCommand.customAction) {
+                replayCmd.customAction -> player.seekTo(0)
+                deleteCmd.customAction -> deleteCurrentNote()
+                else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            }
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
@@ -232,11 +302,10 @@ class DashDeckMediaService : MediaLibraryService() {
         return Futures.transform(Futures.allAsList(futures), { lists -> lists.flatten() }, MoreExecutors.directExecutor())
     }
 
-    private fun briefingTracks(): ListenableFuture<List<MediaItem>> {
-        val madeAt = System.currentTimeMillis()
-        return Futures.transform(
+    private fun briefingTracks(): ListenableFuture<List<MediaItem>> =
+        Futures.transform(
             briefing.render(),
-            { files -> files.mapIndexed { i, f -> briefingTrack(i, files.size, f, madeAt) } },
+            { tracks -> tracks.mapIndexed { i, (title, f) -> briefingTrack(i, tracks.size, title, f) } },
             MoreExecutors.directExecutor(),
         )
     }
@@ -253,28 +322,28 @@ class DashDeckMediaService : MediaLibraryService() {
         private val waiting = mutableListOf<() -> Unit>()
         private var job: Job? = null
 
-        private inner class Job(val files: List<File>, val result: SettableFuture<List<File>>) {
+        private inner class Job(val files: List<Pair<String, File>>, val result: SettableFuture<List<Pair<String, File>>>) {
             val remaining = files.indices.map { "b$it" }.toMutableSet()
         }
 
-        fun render(): ListenableFuture<List<File>> {
-            val result = SettableFuture.create<List<File>>()
+        fun render(): ListenableFuture<List<Pair<String, File>>> {
+            val result = SettableFuture.create<List<Pair<String, File>>>()
             io.execute {
-                val lines = try { script() } catch (e: Exception) { listOf("Your briefing isn't available right now.") }
+                val lines = try { script() } catch (e: Exception) { listOf("Briefing" to "Your briefing isn't available right now.") }
                 main.post { whenReady(result) { speak(lines, result) } }
             }
             return result
         }
 
-        private fun script(): List<String> {
+        private fun script(): List<Pair<String, String>> {
             val today = CalendarSource.load(this@DashDeckMediaService)
-            if (!today.hasCalendarAccess) return listOf("Calendar isn't connected. Open DashDeck on your phone to allow it.")
+            if (!today.hasCalendarAccess) return listOf("Calendar" to "Calendar isn't connected. Open DashDeck on your phone to allow it.")
             val now = System.currentTimeMillis()
             val contact = Jobs.dispatchTarget(today.jobs, now)?.let { CalendarSource.contactFor(this@DashDeckMediaService, it) }
-            return BriefingScript.items(today.jobs, now, contact, notes.today().size)
+            return BriefingScript.tracks(today.jobs, now, contact, notes.today().size)
         }
 
-        private fun whenReady(result: SettableFuture<List<File>>, action: () -> Unit) {
+        private fun whenReady(result: SettableFuture<List<Pair<String, File>>>, action: () -> Unit) {
             if (ready) return action()
             waiting += action
             if (tts != null) return
@@ -315,15 +384,15 @@ class DashDeckMediaService : MediaLibraryService() {
             job = null
         }
 
-        private fun speak(lines: List<String>, result: SettableFuture<List<File>>) {
+        private fun speak(lines: List<Pair<String, String>>, result: SettableFuture<List<Pair<String, File>>>) {
             job?.result?.cancel(false)
             val stamp = System.currentTimeMillis()
             cacheDir.listFiles { f -> f.name.startsWith("briefing_") }?.forEach { it.delete() }
-            val files = lines.indices.map { File(cacheDir, "briefing_${stamp}_$it.wav") }
+            val files = lines.mapIndexed { i, (title, _) -> title to File(cacheDir, "briefing_${stamp}_$i.wav") }
             job = Job(files, result)
             val engine = tts ?: return fail()
-            lines.forEachIndexed { i, line ->
-                if (engine.synthesizeToFile(line, null, files[i], "b$i") != TextToSpeech.SUCCESS) return fail()
+            lines.forEachIndexed { i, (_, text) ->
+                if (engine.synthesizeToFile(text, null, files[i].second, "b$i") != TextToSpeech.SUCCESS) return fail()
             }
         }
 

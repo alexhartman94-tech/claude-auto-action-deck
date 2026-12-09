@@ -1,9 +1,12 @@
 package com.claudeauto.actiondeck
 
+import android.content.Intent
+import android.net.Uri
+import androidx.car.app.CarContext
 import androidx.car.app.model.Row
 
 /**
- * Family tab (v1 spec frozen by Muse, Dec 5; v1.1 = 4 rows; Dec 8: pickup row removed, 3 rows). Row titles never change;
+ * Family tab (v1 spec frozen by Muse, Dec 5; v1.1 = 4 rows; Dec 8: pickup row removed, Navigate Home added). Row titles never change;
  * only secondary text, icon tint and clickability carry state.
  */
 class FamilyTab(private val host: MainScreen) {
@@ -13,7 +16,7 @@ class FamilyTab(private val host: MainScreen) {
 
     fun rows(): List<Row> {
         state.rollOverIfNewDay()
-        return listOf(markArrivedRow(), messageBronwynRow(), headingHomeRow())
+        return listOf(markArrivedRow(), messageBronwynRow(), headingHomeRow(), navigateHomeRow())
     }
 
     /** No parked detail on Family since pickup was dropped (Dec 8): the driving rows say it all. */
@@ -68,6 +71,17 @@ class FamilyTab(private val host: MainScreen) {
         }
         return row.build()
     }
+
+    // Row 4 (Muse + Brian, Dec 8): one tap hands off to Maps, using the Home saved in Google Maps.
+    // Pairs with Heading Home: text, then drive. Works while driving, like any nav launch.
+    private fun navigateHomeRow(): Row = Row.Builder()
+        .setTitle("Navigate Home")
+        .addText("Opens Maps to your saved Home")
+        .setImage(carContext.icon(R.drawable.ic_navigate))
+        .setOnClickListener {
+            carContext.startCarApp(Intent(CarContext.ACTION_NAVIGATE, Uri.parse("geo:0,0?q=Home")))
+        }
+        .build()
 
     private fun onHeadingHome() {
         if (!host.sendOrWarn(TaskerBridge.ACTION_HEADING_HOME)) return

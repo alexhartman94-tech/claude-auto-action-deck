@@ -4,7 +4,7 @@
 
 | Tab | Driving rows (max 4, top row never hidden) | Parked adds |
 | --- | --- | --- |
-| Family | Three rows: Mark Arrived, Message Bronwyn, Heading Home | (none) |
+| Family | Mark Arrived, Message Bronwyn, Heading Home, Navigate Home | (none) |
 | Business | Next job fact · Play Briefing · On My Way (hidden with no job) · Log Mileage | Next job (address, prep notes, contact, Navigate) · Today · Trip log · Briefing items |
 | Capture | Voice Notes count · Record Note | Notes inbox (tap to play) |
 
@@ -24,13 +24,14 @@
 ## Family v1.1
 
 A personal Android Auto app for the Galaxy S26 Ultra + 2025 Chevy Trax (11-inch screen).
-Three rows (all visible above the media bar, no scrolling), from the design Muse froze on Dec 5, 2026. The pickup-window row was removed on Dec 8 (no more school pickup):
+Four rows (all visible above the media bar, no scrolling), from the design Muse froze on Dec 5, 2026. The pickup-window row was removed on Dec 8 (no more school pickup):
 
 | Row | Title | What it does |
 | --- | --- | --- |
 | 1 | Mark Arrived | Texts Bronwyn "I'm here" with the time and a Maps link (via Tasker), then turns green |
 | 2 | Message Bronwyn | Opens 3 presets: "On my way", "Running a few minutes late", "Got them — heading home" |
 | 3 | Heading Home | Texts "Heading home", then turns green |
+| 4 | Navigate Home | Opens Maps to the Home saved in Google Maps (added Dec 8) |
 
 Tap states reset when Android Auto disconnects and at midnight. The app holds no SMS, location
 or audio permissions; Tasker does all of that (see `tasker/TASKER_SETUP.md`).
@@ -108,7 +109,7 @@ first, pointing `%BRONWYN` at your own number.
 1. Plug in, open Android Auto, find **Claude Auto** in the launcher, move it to the first row.
 2. Tap each row with `%BRONWYN` set to your own number. Confirm the text arrives and the row turns green.
 3. Open Message Bronwyn, send one preset, confirm you land back on Family showing "Sent".
-4. Unplug and replug; all three rows should be neutral again.
+4. Unplug and replug; rows 1 to 3 should be neutral again.
 5. Set `%BRONWYN` back to Bronwyn's number.
 
 **Photograph for Muse** (phone camera, screen only):

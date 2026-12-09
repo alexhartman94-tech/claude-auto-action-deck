@@ -56,4 +56,14 @@ class JobsTest {
         assertEquals("On My Way will text Corey Robbins.", items[3])
         assertEquals("No jobs on the calendar today.", BriefingScript.items(emptyList(), t0, null, 0, fakeClock).single())
     }
+
+    @Test fun briefingTracksAreNamedAndDropEmptyOnes() {
+        val tracks = BriefingScript.tracks(listOf(oldMill, dock), t0, JobContact("Corey Robbins", "5551234567"),
+            notesToday = 0, fmt = fakeClock)
+        assertEquals(listOf("Next Job", "Today"), tracks.map { it.first })
+        assertTrue(tracks[0].second.startsWith("Next is Old Mill at T+60, at 412 Oak St."))
+        assertTrue(tracks.all { it.first.split(" ").size <= 2 })
+        val empty = BriefingScript.tracks(emptyList(), t0, null, notesToday = 1, fmt = fakeClock)
+        assertEquals(listOf("Today", "Voice Notes"), empty.map { it.first })
+    }
 }

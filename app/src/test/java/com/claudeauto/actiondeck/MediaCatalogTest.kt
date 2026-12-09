@@ -12,7 +12,7 @@ class MediaCatalogTest {
 
     @Test fun titlesAndLengthsReadAtAGlance() {
         val n = VoiceNote(at(15, 42), 45, "content://x/1")
-        assertEquals("Note · Tue 3:42 PM", MediaCatalog.noteTitle(n, zone))
+        assertEquals("3:42 PM · 0:45", MediaCatalog.noteSubtitle(n, zone))
         assertEquals("0:45", MediaCatalog.lengthText(45))
         assertEquals("5:00", MediaCatalog.lengthText(300))
     }
@@ -24,10 +24,13 @@ class MediaCatalogTest {
         assertNull(MediaCatalog.noteSavedAt("note:abc"))
     }
 
-    @Test fun briefingTracksAreClusterSafe() {
-        assertEquals("Briefing 2 of 4", MediaCatalog.briefingTrackTitle(1, 4))
-        assertEquals("Today's briefing", MediaCatalog.briefingTrackTitle(0, 1))
-        assertEquals("Daily briefing · 7:45 AM", MediaCatalog.briefingTrackSubtitle("7:45 AM"))
+    @Test fun briefingSubtitleAndWavLength() {
+        assertEquals("1 of 3 · 0:18", MediaCatalog.briefingTrackSubtitle(0, 3, 18))
+        val header = ByteArray(44)
+        val rate = 32000 // 16 kHz mono 16-bit
+        for (i in 0..3) header[28 + i] = ((rate shr (8 * i)) and 0xFF).toByte()
+        assertEquals(10, MediaCatalog.wavSeconds(header, 44L + rate * 10))
+        assertEquals(0, MediaCatalog.wavSeconds(ByteArray(10), 1000))
     }
 
     @Test fun newestTwentyFirst() {

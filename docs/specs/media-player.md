@@ -18,17 +18,21 @@ it on internal and closed testing, which is where DashDeck lives.
 - Play Briefing (Business) and the parked Notes inbox (Capture) open Google's player screen.
 - The media side (also what the dashboard media card and steering wheel drive):
 - Browse list (2 rows at the top level, within the 4-row rule):
-  - **Today's briefing**: playable. Spoken by the phone's own text-to-speech (US English), from the
-    same words as the Business tab. One file per topic ("Briefing 2 of 4"), so the player shows real
-    lengths and the steering-wheel skip jumps topic to topic.
-  - **Voice notes**: folder of the 20 newest notes, newest first. Title "Note · Tue 3:42 PM",
-    subtitle its length ("0:45"). Playing one plays the WAV from Recordings/DashDeck; skip next/back
+  - **Daily Briefing**: playable. Spoken by the phone's own text-to-speech (US English). One track per
+    topic, named for the instrument cluster (Muse's final design, Dec 8): Next Job, Today, Voice Notes,
+    subtitle "1 of 3 · 0:18". Empty topics are dropped. Messages, Drive and Reminders need data sources.
+  - **Voice notes**: folder of the 20 newest notes, newest first. Title "Voice Note", subtitle
+    "11:53 AM · 0:42". Playing one plays the WAV from Recordings/DashDeck; skip next/back
     moves through the notes.
 - Steering-wheel play/pause and skip work through the standard media session.
-- Nothing is sent, deleted or recorded from the media side. Recording stays on the Capture tab.
+- Nothing is sent or recorded from the media side. Recording stays on the Capture tab.
+
+- Player buttons: Replay (restart current track) on everything; Delete note on notes only, one tap,
+  no confirm. The deleted note's file stays in Recordings/DashDeck for a day, then is removed.
+- Artwork: Muse's gold-sun-on-teal (briefing) and coral-mic-on-charcoal (notes), 800x800.
+- Family gets a 4th row, Navigate Home (Maps to the saved Home), Brian's call Dec 8.
 
 ## Not in scope (yet)
-- Custom player buttons (speed, Replay 10s, Delete note) from Muse: next round.
 - Weather/tasks briefing topics: no data source. Transcript-based note titles: no transcription.
 
 ## Platform facts (checked Dec 8, 2026)

@@ -42,6 +42,50 @@ object BriefingScript {
         if (notesToday > 0) out += if (notesToday == 1) "One voice note saved today." else "$notesToday voice notes saved today."
         return out.take(5)
     }
+
+    /**
+     * The briefing as named tracks for the media player (Muse, Dec 8): one idea per track, titles of
+     * at most two words for the instrument cluster, empty tracks dropped. Messages, Drive and
+     * Reminders wait for a data source.
+     */
+    fun tracks(
+        jobs: List<CalEvent>,
+        now: Long,
+        contact: JobContact?,
+        notesToday: Int,
+        fmt: (Long) -> String = ::clock,
+    ): List<Pair<String, String>> {
+        val out = mutableListOf<Pair<String, String>>()
+        val target = Jobs.dispatchTarget(jobs, now)
+        if (target != null) {
+            val where = target.location.takeIf { it.isNotBlank() }?.let { ", at $it" } ?: ""
+            val lines = mutableListOf(
+                if (target.begin > now) "Next is ${target.title} at ${fmt(target.begin)}$where."
+                else "${target.title} runs until ${fmt(target.end)}$where."
+            )
+            if (contact != null) {
+                lines += if (contact.hasContact) "On My Way will text ${contact.displayName}."
+                else "No contact on file for ${target.title}. On My Way will log your departure."
+            }
+            out += "Next Job" to lines.joinToString(" ")
+        }
+        val ahead = jobs.filter { it.end > now }
+        val shape = when {
+            jobs.isEmpty() -> "No jobs on the calendar today."
+            ahead.isEmpty() -> "All of today's jobs are done."
+            else -> {
+                val count = if (ahead.size == 1) "One job left today" else "${ahead.size} jobs left today"
+                val last = ahead.maxByOrNull { it.end }!!
+                "$count. The last one, ${last.title}, wraps up at ${fmt(last.end)}."
+            }
+        }
+        out += "Today" to shape
+        if (notesToday > 0) {
+            out += "Voice Notes" to (if (notesToday == 1) "One voice note saved today." else "$notesToday voice notes saved today.") +
+                " They're in the Notes inbox on the Capture tab."
+        }
+        return out
+    }
 }
 
 /**
