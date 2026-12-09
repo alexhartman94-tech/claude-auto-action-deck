@@ -3,7 +3,7 @@ package com.claudeauto.actiondeck
 import androidx.car.app.model.Row
 
 /**
- * Family tab (v1 spec frozen by Muse, Dec 5; v1.1 = 4 rows). Row titles never change;
+ * Family tab (v1 spec frozen by Muse, Dec 5; v1.1 = 4 rows; Dec 8: pickup row removed, 3 rows). Row titles never change;
  * only secondary text, icon tint and clickability carry state.
  */
 class FamilyTab(private val host: MainScreen) {
@@ -13,44 +13,14 @@ class FamilyTab(private val host: MainScreen) {
 
     fun rows(): List<Row> {
         state.rollOverIfNewDay()
-        return listOf(pickupStatusRow(), markArrivedRow(), messageBronwynRow(), headingHomeRow())
+        return listOf(markArrivedRow(), messageBronwynRow(), headingHomeRow())
     }
 
-    /** Parked only: where pickup is, plus a Navigate row (the host blocks the tap while moving). */
-    fun parkedSections(today: Today): List<Section> {
-        if (PickupWindow.phase() == PickupWindow.Phase.NO_PICKUP_TODAY) return emptyList()
-        val address = today.pickupLocation
-        val rows = mutableListOf(
-            Row.Builder()
-                .setTitle("Head Start · 3:00–3:30 PM")
-                .addText(address ?: "Add the address to your Pickup Prep calendar event")
-                .setImage(carContext.icon(R.drawable.ic_clock))
-                .build()
-        )
-        if (address != null) rows += host.navigateRow("Opens Maps to pickup", address)
-        return listOf(Section("Pickup", rows))
-    }
+    /** No parked detail on Family since pickup was dropped (Dec 8): the driving rows say it all. */
+    @Suppress("UNUSED_PARAMETER")
+    fun parkedSections(today: Today): List<Section> = emptyList()
 
-    // Row 1: status fact, not clickable.
-    private fun pickupStatusRow(): Row {
-        val pickedUp = state.pickedUpAt
-        val (text, signal) = when {
-            pickedUp > 0 -> "Picked up ${clock(pickedUp)}" to Signal.CONFIRMED
-            else -> when (PickupWindow.phase()) {
-                PickupWindow.Phase.BEFORE -> "Window opens in ${PickupWindow.countdownText()}" to Signal.NEUTRAL
-                PickupWindow.Phase.OPEN -> "Pickup window is open" to Signal.ALERT
-                PickupWindow.Phase.CLOSED -> "Window closed at 3:30 PM" to Signal.NEUTRAL
-                PickupWindow.Phase.NO_PICKUP_TODAY -> "No pickup today" to Signal.NEUTRAL
-            }
-        }
-        return Row.Builder()
-            .setTitle("Pickup 3:00–3:30 PM")
-            .addText(text)
-            .setImage(carContext.icon(R.drawable.ic_clock, signal))
-            .build()
-    }
-
-    // Row 2: sends immediately, then becomes a non-clickable status row.
+    // Row 1: sends immediately, then becomes a non-clickable status row.
     private fun markArrivedRow(): Row {
         val arrived = state.arrivedAt
         val row = Row.Builder().setTitle("Mark Arrived")
@@ -67,14 +37,11 @@ class FamilyTab(private val host: MainScreen) {
 
     private fun onMarkArrived() {
         if (!host.sendOrWarn(TaskerBridge.ACTION_ARRIVED)) return
-        val now = System.currentTimeMillis()
-        state.arrivedAt = now
-        // Spec edge case: "Picked up" lands only if the tap is inside the window.
-        if (PickupWindow.isOpen()) state.pickedUpAt = now
+        state.arrivedAt = System.currentTimeMillis()
         host.invalidate()
     }
 
-    // Row 3: opens the 3-preset list.
+    // Row 2: opens the 3-preset list.
     private fun messageBronwynRow(): Row {
         val sent = state.messageSentAt
         val row = Row.Builder()
@@ -88,7 +55,7 @@ class FamilyTab(private val host: MainScreen) {
         }
     }
 
-    // Row 4: same immediate-send pattern as Mark Arrived. No ETA.
+    // Row 3: same immediate-send pattern as Mark Arrived. No ETA.
     private fun headingHomeRow(): Row {
         val sent = state.headingHomeSentAt
         val row = Row.Builder().setTitle("Heading Home")

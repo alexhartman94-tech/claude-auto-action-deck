@@ -89,7 +89,7 @@ class BusinessTab(private val host: MainScreen) {
         state.tripLog.takeIf { it.isNotEmpty() }?.let { log ->
             out += Section("Trip log", log.takeLast(6).map { Row.Builder().setTitle(it).build() })
         }
-        val items = BriefingScript.items(today.jobs, now, contact, pickupToday(), notesToday)
+        val items = BriefingScript.items(today.jobs, now, contact, notesToday)
         out += Section("Briefing", items.map { line ->
             Row.Builder().setTitle(line).setOnClickListener { briefing.play(listOf(line)) }.build()
         })
@@ -110,7 +110,7 @@ class BusinessTab(private val host: MainScreen) {
 
     private fun briefingRow(today: Today, contact: JobContact?, notesToday: Int): Row {
         val row = Row.Builder().setTitle("Play Briefing")
-        val items = BriefingScript.items(today.jobs, System.currentTimeMillis(), contact, pickupToday(), notesToday)
+        val items = BriefingScript.items(today.jobs, System.currentTimeMillis(), contact, notesToday)
         when (briefing.state) {
             BriefingPlayer.State.PLAYING -> row.addText("Playing — tap to stop")
                 .setImage(carContext.icon(R.drawable.ic_play, Signal.SPEAKING))
@@ -212,10 +212,6 @@ class BusinessTab(private val host: MainScreen) {
         state.tripStartAt = 0L
         state.log(text)
         host.invalidate()
-    }
-
-    private fun pickupToday() = PickupWindow.phase().let {
-        it == PickupWindow.Phase.BEFORE || it == PickupWindow.Phase.OPEN
     }
 
     private fun formatPhone(digits: String) =

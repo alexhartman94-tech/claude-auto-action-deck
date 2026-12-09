@@ -17,7 +17,6 @@ object BriefingScript {
         jobs: List<CalEvent>,
         now: Long,
         contact: JobContact?,
-        pickupToday: Boolean,
         notesToday: Int,
         fmt: (Long) -> String = ::clock,
     ): List<String> {
@@ -40,7 +39,6 @@ object BriefingScript {
                 else "No contact on file for ${target.title}. On My Way will log your departure."
             }
         }
-        if (pickupToday) out += "Family pickup is 3 to 3:30."
         if (notesToday > 0) out += if (notesToday == 1) "One voice note saved today." else "$notesToday voice notes saved today."
         return out.take(5)
     }

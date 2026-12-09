@@ -48,12 +48,12 @@ class JobsTest {
 
     @Test fun briefingIsShortAndSaysWhatOnMyWayWillDo() {
         val items = BriefingScript.items(listOf(oldMill, dock), t0, JobContact("Corey Robbins", "5551234567"),
-            pickupToday = true, notesToday = 2, fmt = fakeClock)
+            notesToday = 2, fmt = fakeClock)
         assertEquals(5, items.size)
         assertEquals("2 jobs left today.", items[0])
         assertEquals("Next is Old Mill at T+60, at 412 Oak St.", items[1])
         assertEquals("Then Dock run at T+180.", items[2])
         assertEquals("On My Way will text Corey Robbins.", items[3])
-        assertEquals("No jobs on the calendar today.", BriefingScript.items(emptyList(), t0, null, false, 0, fakeClock).single())
+        assertEquals("No jobs on the calendar today.", BriefingScript.items(emptyList(), t0, null, 0, fakeClock).single())
     }
 }
