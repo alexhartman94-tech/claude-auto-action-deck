@@ -308,7 +308,6 @@ class DashDeckMediaService : MediaLibraryService() {
             { tracks -> tracks.mapIndexed { i, (title, f) -> briefingTrack(i, tracks.size, title, f) } },
             MoreExecutors.directExecutor(),
         )
-    }
 
     /**
      * Speaks today's briefing with the phone's TTS (US English, same words as the Business tab),
