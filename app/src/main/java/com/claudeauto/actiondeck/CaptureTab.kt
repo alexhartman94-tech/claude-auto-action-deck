@@ -43,7 +43,7 @@ class CaptureTab(private val host: MainScreen) {
         return listOf(Section("Notes inbox", notes.map { note ->
             Row.Builder()
                 .setTitle("${clock(note.savedAt)} · ${note.seconds / 60}:${"%02d".format(note.seconds % 60)}")
-                .addText("Tap to play · also in Recordings/Claude Auto")
+                .addText("Tap to play · also in Recordings/DashDeck")
                 .setImage(carContext.icon(R.drawable.ic_play))
                 .setOnClickListener { recorder.play(note) }
                 .build()
