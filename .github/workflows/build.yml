@@ -29,6 +29,9 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/claude-auto.jks"
             echo "CA_KEYSTORE_PATH=$RUNNER_TEMP/claude-auto.jks" >> "$GITHUB_ENV"
+            echo "Signing key: present (builds will be signed and the Play .aab will be made)"
+          else
+            echo "Signing key: MISSING (add the CA_* secrets in repo Settings > Secrets and variables > Actions)"
           fi
 
       - name: Build
@@ -38,7 +41,8 @@ jobs:
           CA_KEY_PASSWORD: ${{ secrets.CA_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          # Unit tests first: pickup-window logic and the Tasker preset allow-list.
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug
           # With the signing key present, also build the Play upload bundle (AAB).
           if [ -n "$CA_KEYSTORE_PATH" ]; then ./gradlew --no-daemon bundleRelease; fi
 
