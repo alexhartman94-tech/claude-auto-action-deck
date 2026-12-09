@@ -13,6 +13,7 @@ import androidx.car.app.model.Header
 import androidx.car.app.model.Template
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -24,7 +25,7 @@ import com.google.common.util.concurrent.ListenableFuture
  * On older hosts the tabs fall back to playing audio inside the list, as before.
  */
 @OptIn(ExperimentalCarApi::class, UnstableApi::class)
-class MediaLink(private val carContext: CarContext) {
+class MediaLink(private val carContext: CarContext, private val onChange: () -> Unit = {}) {
 
     /** True when the host can show Google's player screen for DashDeck. */
     val templated: Boolean = carContext.carAppApiLevel >= 8
@@ -36,9 +37,49 @@ class MediaLink(private val carContext: CarContext) {
 
     private var controller: MediaController? = null
 
+    /** Name of the briefing track playing now ("Next Job"), or null when the briefing isn't playing. */
+    var briefingTrackPlaying: String? = null
+        private set
+
+    /** Called once when the last briefing track finishes (voice notes after it don't count). */
+    var onBriefingDone: () -> Unit = {}
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            val item = player.currentMediaItem
+            val isBriefing = item?.mediaId?.startsWith("${MediaCatalog.BRIEFING}:") == true
+            val wasPlaying = briefingTrackPlaying
+            briefingTrackPlaying = if (isBriefing && player.playWhenReady && player.playbackState != Player.STATE_ENDED)
+                item?.mediaMetadata?.title?.toString() else null
+            if (briefingTrackPlaying != wasPlaying) onChange()
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && lastWasFinalBriefingTrack &&
+                mediaItem?.mediaId?.startsWith("${MediaCatalog.BRIEFING}:") != true
+            ) onBriefingDone()
+            track(mediaItem)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED && lastWasFinalBriefingTrack) onBriefingDone()
+        }
+    }
+
+    private var lastWasFinalBriefingTrack = false
+
+    private fun track(item: MediaItem?) {
+        val c = controller ?: return
+        val isBriefing = item?.mediaId?.startsWith("${MediaCatalog.BRIEFING}:") == true
+        val next = if (c.currentMediaItemIndex + 1 < c.mediaItemCount) c.getMediaItemAt(c.currentMediaItemIndex + 1) else null
+        lastWasFinalBriefingTrack = isBriefing && next?.mediaId?.startsWith("${MediaCatalog.BRIEFING}:") != true
+    }
+
     init {
         future.addListener({
             controller = try { future.get() } catch (e: Exception) { null }
+            controller?.addListener(listener)
+            controller?.let { track(it.currentMediaItem) }
             registerWithHost()
         }, ContextCompat.getMainExecutor(carContext))
     }

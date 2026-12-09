@@ -57,13 +57,23 @@ class JobsTest {
         assertEquals("No jobs on the calendar today.", BriefingScript.items(emptyList(), t0, null, 0, fakeClock).single())
     }
 
-    @Test fun briefingTracksAreNamedAndDropEmptyOnes() {
-        val tracks = BriefingScript.tracks(listOf(oldMill, dock), t0, JobContact("Corey Robbins", "5551234567"),
-            notesToday = 0, fmt = fakeClock)
+    @Test fun briefingTracksFollowMusesScripts() {
+        val tracks = BriefingScript.tracks(listOf(oldMill, dock), t0, hourOfDay = 8, speak = fakeClock)
         assertEquals(listOf("Next Job", "Today"), tracks.map { it.first })
-        assertTrue(tracks[0].second.startsWith("Next is Old Mill at T+60, at 412 Oak St."))
-        assertTrue(tracks.all { it.first.split(" ").size <= 2 })
-        val empty = BriefingScript.tracks(emptyList(), t0, null, notesToday = 1, fmt = fakeClock)
-        assertEquals(listOf("Today", "Voice Notes"), empty.map { it.first })
+        assertEquals("Good morning. Here's your day. Your next job is Old Mill at T+60, at 412 Oak St.", tracks[0].second)
+        assertEquals("You've got two jobs today, wrapping up around T+200 with Dock run. That's the day. Drive safe.", tracks[1].second)
+        assertTrue(BriefingScript.tracks(listOf(dock), t0 + 190 * min, 15, fakeClock)[0].second
+            .startsWith("Good afternoon. Here's your day. You're on Dock run until T+200."))
+        assertEquals("Today's jobs are all done. That's the day. Drive safe.",
+            BriefingScript.tracks(listOf(oldMill), t0 + 300 * min, 19, fakeClock)[1].second)
+        assertTrue(BriefingScript.tracks(emptyList(), t0, 9, fakeClock).isEmpty())
+    }
+
+    @Test fun timesAreSpokenAsWords() {
+        assertEquals("twelve o'clock", BriefingScript.spokenTime(12, 0))
+        assertEquals("ten thirty", BriefingScript.spokenTime(10, 30))
+        assertEquals("nine oh five", BriefingScript.spokenTime(21, 5))
+        assertEquals("two forty-five", BriefingScript.spokenTime(14, 45))
+        assertEquals("Old Mill wedding", BriefingScript.clean("  Old Mill [wedding]*\nsecond line"))
     }
 }

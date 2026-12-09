@@ -337,9 +337,8 @@ class DashDeckMediaService : MediaLibraryService() {
         private fun script(): List<Pair<String, String>> {
             val today = CalendarSource.load(this@DashDeckMediaService)
             if (!today.hasCalendarAccess) return listOf("Calendar" to "Calendar isn't connected. Open DashDeck on your phone to allow it.")
-            val now = System.currentTimeMillis()
-            val contact = Jobs.dispatchTarget(today.jobs, now)?.let { CalendarSource.contactFor(this@DashDeckMediaService, it) }
-            return BriefingScript.tracks(today.jobs, now, contact, notes.today().size)
+            return BriefingScript.tracks(today.jobs, System.currentTimeMillis(), java.time.LocalTime.now().hour)
+                .ifEmpty { listOf("Today" to "There's nothing on the calendar today. Drive safe.") }
         }
 
         private fun whenReady(result: SettableFuture<List<Pair<String, File>>>, action: () -> Unit) {

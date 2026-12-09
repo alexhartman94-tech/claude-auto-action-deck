@@ -111,15 +111,23 @@ class BusinessTab(private val host: MainScreen) {
     private fun briefingRow(today: Today, contact: JobContact?, notesToday: Int): Row {
         val row = Row.Builder().setTitle("Play Briefing")
         if (host.media.templated) {
-            val played = state.briefingPlayedAt
-            return row.addText(if (played > 0) "Played ${clock(played)} · tap to replay" else "Opens the player · tap to listen")
-                .setImage(carContext.icon(R.drawable.ic_play, if (played > 0) Signal.CONFIRMED else Signal.NEUTRAL))
-                .setOnClickListener {
-                    state.briefingPlayedAt = System.currentTimeMillis()
-                    host.media.playBriefing()
-                    host.openPlayer()
-                }
-                .build()
+            // Muse's final states (Dec 8): stable title, the subtitle carries the state.
+            val playing = host.media.briefingTrackPlaying
+            val done = state.briefingDoneAt
+            val count = BriefingScript.tracks(today.jobs, System.currentTimeMillis(), java.time.LocalTime.now().hour).size
+            return when {
+                playing != null -> row.addText("Playing · $playing")
+                    .setImage(carContext.icon(R.drawable.ic_play, Signal.SPEAKING))
+                    .setOnClickListener { host.openPlayer() }
+                count == 0 -> row.addText("Nothing on today")
+                    .setImage(carContext.icon(R.drawable.ic_play))
+                done > 0 -> row.addText("Done ${clock(done)} · tap to replay")
+                    .setImage(carContext.icon(R.drawable.ic_play, Signal.CONFIRMED))
+                    .setOnClickListener { startBriefing() }
+                else -> row.addText("$count items · about ${MediaCatalog.aboutSeconds(count)} sec")
+                    .setImage(carContext.icon(R.drawable.ic_play))
+                    .setOnClickListener { startBriefing() }
+            }.build()
         }
         val items = BriefingScript.items(today.jobs, System.currentTimeMillis(), contact, notesToday)
         when (briefing.state) {
@@ -137,6 +145,17 @@ class BusinessTab(private val host: MainScreen) {
             }
         }
         return row.build()
+    }
+
+    /** Plays from item 1 in Google's player screen. */
+    private fun startBriefing() {
+        state.briefingPlayedAt = System.currentTimeMillis()
+        host.media.onBriefingDone = {
+            state.briefingDoneAt = System.currentTimeMillis()
+            host.invalidate()
+        }
+        host.media.playBriefing()
+        host.openPlayer()
     }
 
     private fun playBriefing(items: List<String>) {

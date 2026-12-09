@@ -18,9 +18,14 @@ it on internal and closed testing, which is where DashDeck lives.
 - Play Briefing (Business) and the parked Notes inbox (Capture) open Google's player screen.
 - The media side (also what the dashboard media card and steering wheel drive):
 - Browse list (2 rows at the top level, within the 4-row rule):
-  - **Daily Briefing**: playable. Spoken by the phone's own text-to-speech (US English). One track per
-    topic, named for the instrument cluster (Muse's final design, Dec 8): Next Job, Today, Voice Notes,
-    subtitle "1 of 3 · 0:18". Empty topics are dropped. Messages, Drive and Reminders need data sources.
+  - **Daily Briefing**: playable. Spoken by the phone's own text-to-speech (US English). Two tracks,
+    Next Job and Today, subtitle "1 of 2 · 0:12". Muse's scripts: contractions, times as words
+    ("twelve o'clock"), cleaned fields, greeting on Next Job, "That's the day. Drive safe." on Today,
+    no payment line. No jobs = no tracks. Comms, Drive, Reminders: later (Gemini's free on-device
+    sources noted: NotificationListener + CallLog, Open-Meteo, CalendarContract).
+- Business row "Play Briefing" (stable title): "2 items · about 30 sec" / "Playing · Next Job" /
+  "Done 7:45 AM · tap to replay" (green, replays from item 1) / "Nothing on today". Done clears on
+  disconnect and at midnight.
   - **Voice notes**: folder of the 20 newest notes, newest first. Title "Voice Note", subtitle
     "11:53 AM · 0:42". Playing one plays the WAV from Recordings/DashDeck; skip next/back
     moves through the notes.

@@ -40,6 +40,7 @@ class FamilySession : Session() {
             override fun onDestroy(owner: LifecycleOwner) {
                 // Spec: Mark Arrived and the sent states reset on the next car disconnect.
                 DeckState(carContext).resetOnDisconnect()
+                BusinessState(carContext).resetOnDisconnect()
             }
         })
         return MainScreen(carContext)

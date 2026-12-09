@@ -42,7 +42,7 @@ class MainScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycleO
     private val capture = CaptureTab(this)
     private val drive = DriveMode(carContext) { invalidate() }
     /** DashDeck's own media player (briefing + voice notes play in Google's player screen). */
-    val media = MediaLink(carContext)
+    val media = MediaLink(carContext) { invalidate() }
 
     private val handler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()

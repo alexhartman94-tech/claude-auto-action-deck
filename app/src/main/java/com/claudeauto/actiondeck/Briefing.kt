@@ -44,47 +44,76 @@ object BriefingScript {
     }
 
     /**
-     * The briefing as named tracks for the media player (Muse, Dec 8): one idea per track, titles of
-     * at most two words for the instrument cluster, empty tracks dropped. Messages, Drive and
-     * Reminders wait for a data source.
+     * The briefing as named tracks for the media player (Muse's final scripts, Dec 8): Next Job and
+     * Today, 8 to 15 seconds each, contractions, times spoken as words, cleaned calendar fields only.
+     * The greeting rides on the first track, the sign-off on Today. No jobs at all = no tracks
+     * ("Nothing on today", never play silence). Comms, Drive and Reminders wait for a data source;
+     * there's no payment line because there's no payment data.
      */
     fun tracks(
         jobs: List<CalEvent>,
         now: Long,
-        contact: JobContact?,
-        notesToday: Int,
-        fmt: (Long) -> String = ::clock,
+        hourOfDay: Int,
+        speak: (Long) -> String = ::spokenTime,
     ): List<Pair<String, String>> {
-        val out = mutableListOf<Pair<String, String>>()
+        if (jobs.isEmpty()) return emptyList()
+        val greeting = when {
+            hourOfDay < 12 -> "Good morning."
+            hourOfDay < 17 -> "Good afternoon."
+            else -> "Good evening."
+        } + " Here's your day."
         val target = Jobs.dispatchTarget(jobs, now)
-        if (target != null) {
-            val where = target.location.takeIf { it.isNotBlank() }?.let { ", at $it" } ?: ""
-            val lines = mutableListOf(
-                if (target.begin > now) "Next is ${target.title} at ${fmt(target.begin)}$where."
-                else "${target.title} runs until ${fmt(target.end)}$where."
-            )
-            if (contact != null) {
-                lines += if (contact.hasContact) "On My Way will text ${contact.displayName}."
-                else "No contact on file for ${target.title}. On My Way will log your departure."
-            }
-            out += "Next Job" to lines.joinToString(" ")
+        val nextJob = if (target != null) {
+            val name = clean(target.title).ifBlank { "your next job" }
+            val venue = clean(target.location).takeIf { it.isNotBlank() }?.let { ", at $it" } ?: ""
+            if (target.begin > now) "Your next job is $name at ${speak(target.begin)}$venue."
+            else "You're on $name until ${speak(target.end)}$venue."
+        } else {
+            "Your calendar's clear for the rest of the day."
         }
         val ahead = jobs.filter { it.end > now }
-        val shape = when {
-            jobs.isEmpty() -> "No jobs on the calendar today."
-            ahead.isEmpty() -> "All of today's jobs are done."
+        val today = when {
+            ahead.isEmpty() -> "Today's jobs are all done."
             else -> {
-                val count = if (ahead.size == 1) "One job left today" else "${ahead.size} jobs left today"
                 val last = ahead.maxByOrNull { it.end }!!
-                "$count. The last one, ${last.title}, wraps up at ${fmt(last.end)}."
+                val count = if (jobs.size == 1) "one job" else "${words(jobs.size)} jobs"
+                "You've got $count today, wrapping up around ${speak(last.end)} with ${clean(last.title).ifBlank { "the last one" }}."
             }
         }
-        out += "Today" to shape
-        if (notesToday > 0) {
-            out += "Voice Notes" to (if (notesToday == 1) "One voice note saved today." else "$notesToday voice notes saved today.") +
-                " They're in the Notes inbox on the Capture tab."
+        return listOf(
+            "Next Job" to "$greeting $nextJob",
+            "Today" to "$today That's the day. Drive safe.",
+        )
+    }
+
+    /** First line only, trimmed, no stray symbols: never read raw calendar text aloud. */
+    fun clean(raw: String): String =
+        raw.lineSequence().firstOrNull().orEmpty().replace(Regex("[\\[\\]{}<>#*_|]"), " ")
+            .replace(Regex("\\s+"), " ").trim().trimEnd('.', ',', ';', ':')
+
+    /** "twelve o'clock", "ten thirty", "nine oh five" (no AM/PM: the day's context covers it). */
+    fun spokenTime(epochMillis: Long): String {
+        val t = java.time.Instant.ofEpochMilli(epochMillis).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+        return spokenTime(t.hour, t.minute)
+    }
+
+    fun spokenTime(hour24: Int, minute: Int): String {
+        val h = words(if (hour24 % 12 == 0) 12 else hour24 % 12)
+        return when {
+            minute == 0 -> "$h o'clock"
+            minute < 10 -> "$h oh ${words(minute)}"
+            else -> "$h ${words(minute)}"
         }
-        return out
+    }
+
+    private val ones = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen")
+    private val tens = listOf("", "", "twenty", "thirty", "forty", "fifty")
+
+    fun words(n: Int): String = when {
+        n < 20 -> ones[n]
+        n < 60 -> tens[n / 10] + if (n % 10 == 0) "" else "-" + ones[n % 10]
+        else -> n.toString()
     }
 }
 

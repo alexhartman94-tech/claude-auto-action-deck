@@ -30,6 +30,9 @@ object MediaCatalog {
 
     fun recent(all: List<VoiceNote>): List<VoiceNote> = all.sortedByDescending { it.savedAt }.take(MAX_NOTES)
 
+    /** Rough length for the row before it's spoken: about 15 s a track, rounded to 10 s ("about 30 sec"). */
+    fun aboutSeconds(tracks: Int) = ((tracks * 15 + 5) / 10) * 10
+
     /** "1 of 3 · 0:18" under a briefing track's name. */
     fun briefingTrackSubtitle(index: Int, count: Int, seconds: Int) = "${index + 1} of $count · ${lengthText(seconds)}"
 

@@ -26,6 +26,7 @@ class MediaCatalogTest {
 
     @Test fun briefingSubtitleAndWavLength() {
         assertEquals("1 of 3 · 0:18", MediaCatalog.briefingTrackSubtitle(0, 3, 18))
+        assertEquals(30, MediaCatalog.aboutSeconds(2))
         val header = ByteArray(44)
         val rate = 32000 // 16 kHz mono 16-bit
         for (i in 0..3) header[28 + i] = ((rate shr (8 * i)) and 0xFF).toByte()
