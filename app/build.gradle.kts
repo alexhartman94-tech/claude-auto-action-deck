@@ -5,14 +5,15 @@ plugins {
 
 android {
     namespace = "com.claudeauto.actiondeck"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.claudeauto.actiondeck"
         minSdk = 29
-        targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.1-family"
+        targetSdk = 36
+        // Play needs a higher versionCode on every upload: use the CI run number.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 4
+        versionName = "0.2.0"
     }
 
     // Optional release signing from environment variables (used by the GitHub build).
@@ -54,4 +55,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-common:2.8.7")
     implementation("androidx.annotation:annotation:1.9.1")
+
+    testImplementation("junit:junit:4.13.2")
 }

@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 /**
  * Small persistent state for the Family tab. Everything is a timestamp of something
- * Brian tapped, plus the Kids Audio toggle. State clears at midnight and on car disconnect.
+ * Brian tapped. State clears at midnight and on car disconnect.
  */
 class DeckState(context: Context) {
 
@@ -32,9 +32,6 @@ class DeckState(context: Context) {
         get() = prefs.getLong(KEY_HOME, 0L)
         set(v) = prefs.edit().putLong(KEY_HOME, v).apply()
 
-    var kidsAudioOn: Boolean
-        get() = prefs.getBoolean(KEY_KIDS, false)
-        set(v) = prefs.edit().putBoolean(KEY_KIDS, v).apply()
 
     /** Car disconnected: tap states go back to neutral. "Picked up" stays for the day. */
     fun resetOnDisconnect() {
@@ -65,6 +62,5 @@ class DeckState(context: Context) {
         const val KEY_PICKED_UP = "picked_up_at"
         const val KEY_MESSAGE = "message_sent_at"
         const val KEY_HOME = "heading_home_sent_at"
-        const val KEY_KIDS = "kids_audio_on"
     }
 }
